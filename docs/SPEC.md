@@ -17,6 +17,8 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
 - Tablets are registered devices (one-time enrolment code). A registered tablet stays signed in as
   "Ops desk tablet · TAB-01"; nobody logs in or out on it.
 - Each sign-off shows "Signing as" (list of ops staff) + 4-digit PIN. The PIN is checked on the server.
+- Each ops staff member draws a specimen signature once at setup (admin). A PIN sign-off stamps a copy of it
+  on the sign-off row, so printed forms show a signature image for ops staff as well as drivers. No specimen = can't sign.
 - PINs hashed with Argon2; 5 wrong attempts locks that user's PIN until an admin resets it.
 - Idle tablet dims to a lock screen; any ops staff PIN unlocks it (not a login).
 - Dashboard users log in normally with their own account.
@@ -110,6 +112,8 @@ Sign-offs: driver (signature) + ops officer (PIN).
 - Insert-only: a Postgres trigger rejects UPDATE/DELETE on the table.
 - Order and role rules per form are enforced server-side.
 - Editing a signed form creates a new version, marks its sign-offs (and later steps) cancelled, keeps both versions.
+- `signature_image` is the driver's stylus signature, or for PIN steps a copy of the signer's specimen taken at signing
+  (later specimen changes never alter old sign-offs).
 - Fingerprint = SHA-256 of the form's canonical JSON at signing; hidden in the UI, used for verification.
 
 ## 12. Dashboard
@@ -121,7 +125,7 @@ Top nav: **Trips · Approvals (badge) · Fleet · Settings**.
   shortage (loss allowance per product), briefing documents, users & roles, tablets, audit log (admin only).
 
 ## 13. Output
-- Typed PDF per signed form (WeasyPrint), with names, signature images, times and a QR code linking to the trip record.
+- Typed PDF per signed form (WeasyPrint), with names, a signature image for every sign-off (driver and ops staff), times and a QR code linking to the trip record.
 - CSV export of trips and form data for Myca. No live Myca integration in the MVP.
 
 ## 14. Acceptance tests (use the real trip packs)

@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block content %}
+<h2>{{ user_obj.display_label }}</h2>
+
+<form method="post" style="margin-bottom:2rem">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="set_pin">
+  <h3>PIN {% if user_obj.pin_hash %}(set){% else %}(not set){% endif %}</h3>
+  <input name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="4 digits" required>
+  <button type="submit">Save PIN</button>
+</form>
+
+{% if user_obj.pin_locked_at %}
+<form method="post" style="margin-bottom:2rem">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="reset_lock">
+  <h3>PIN is locked (too many wrong attempts)</h3>
+  <button type="submit">Unlock PIN</button>
+</form>
+{% endif %}
+
+<form method="post" id="signature-form">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_signature">
+  <input type="hidden" name="signature" id="signature-data">
+  <h3>Signature {% if user_obj.signature_specimen_set_at %}(saved {{ user_obj.signature_specimen_set_at|date:"j M Y H:i" }}){% else %}(not saved){% endif %}</h3>
+  <p>Draw it once. It is stamped on this person's PIN sign-offs and printed on the PDFs.</p>
+  <canvas id="signature-canvas" width="600" height="220" style="border:1px solid #888;background:#fff;touch-action:none"></canvas>
+  <div style="margin-top:.5rem">
+    <button type="button" id="signature-clear">Clear</button>
+    <button type="submit">Save signature</button>
+  </div>
+</form>
+<script src="{% static 'vendor/signature_pad.min.js' %}"></script>
+<script>
+  const pad = new SignaturePad(document.getElementById("signature-canvas"));
+  document.getElementById("signature-clear").addEventListener("click", () => pad.clear());
+  document.getElementById("signature-form").addEventListener("submit", (event) => {
+    if (pad.isEmpty()) { event.preventDefault(); return; }
+    document.getElementById("signature-data").value = pad.toDataURL("image/png");
+  });
+</script>
+{% endblock %}

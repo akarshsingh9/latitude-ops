@@ -4,8 +4,10 @@
 {% block body %}
 <header class="flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
   <span class="text-lg font-semibold">Latitude Ops</span>
+  {% if request.tablet %}<span>{{ request.tablet.display_name }}</span>{% endif %}
 </header>
 <main class="h-[calc(800px-3.5rem)] overflow-y-auto p-6">
   {% block content %}{% endblock %}
 </main>
+<div id="modal"></div>
 {% endblock %}

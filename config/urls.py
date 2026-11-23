@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -9,5 +10,12 @@ urlpatterns = [
     path("_ping/", views.ping),
     path("dashboard/", views.dashboard_home),
     path("admin/", admin.site.urls),
+    path("", include("apps.accounts.urls")),
+    path("", include("apps.signoffs.urls")),
     path("", views.tablet_home),
 ]
+
+if settings.DEBUG and "tests.signable" in settings.INSTALLED_APPS:
+    from tests.signable.views import demo
+
+    urlpatterns.insert(0, path("dev/signoff-demo/", demo))

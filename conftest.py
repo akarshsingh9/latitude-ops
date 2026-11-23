@@ -1,0 +1,66 @@
+import base64
+from decimal import Decimal
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.test import Client
+
+from apps.accounts import devices, pins, specimens
+from apps.accounts.models import Role
+
+# 1x1 transparent PNG: enough to stand in for a drawn signature.
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+)
+
+
+@pytest.fixture
+def png():
+    return PNG
+
+
+@pytest.fixture
+def make_user(db):
+    def make(username, role=Role.OPS_OFFICER, pin="1234", specimen=True):
+        user = get_user_model().objects.create_user(
+            username, first_name=username.title(), last_name="Test", role=role
+        )
+        if pin:
+            pins.set_pin(user, pin)
+        if specimen:
+            specimens.set_specimen(user, PNG)
+        return user
+
+    return make
+
+
+@pytest.fixture
+def officer(make_user):
+    return make_user("lucky", Role.OPS_OFFICER)
+
+
+@pytest.fixture
+def manager(make_user):
+    return make_user("mwansa", Role.OPS_MANAGER)
+
+
+@pytest.fixture
+def tablet(db):
+    tablet, code = devices.create_tablet("TAB-01", "Ops desk tablet")
+    tablet, token = devices.enrol(code)
+    tablet.token = token
+    return tablet
+
+
+@pytest.fixture
+def tablet_client(tablet):
+    client = Client()
+    client.cookies[devices.COOKIE] = tablet.token
+    return client
+
+
+@pytest.fixture
+def voucher(db):
+    from tests.signable.models import DemoVoucher
+
+    return DemoVoucher.objects.create(usd_total=Decimal("1037.00"))
