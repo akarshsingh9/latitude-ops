@@ -1,0 +1,69 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Settings</h1>
+{% if to_confirm_total %}
+<a href="{% url 'dashboard:to_confirm' %}" class="mb-6 flex min-h-11 items-center justify-between rounded-lg bg-amber-50 p-3 text-amber-900">
+  <span>{{ to_confirm_total }} added on the tablet to confirm</span><span class="font-medium underline">Review</span>
+</a>
+{% endif %}
+
+<h2 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">Trip lists</h2>
+<div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <a href="{% url 'dashboard:routes' %}" class="card block">
+    <div class="font-semibold">Routes &amp; cost templates {% if routes_to_check %}<span class="pill pill-warn ml-1">{{ routes_to_check }} to check</span>{% endif %}</div>
+    <p class="text-sm text-slate-600">Standard petty-cash lines for each route, from the paper vouchers</p>
+  </a>
+  <a href="{% url 'dashboard:trip_types' %}" class="card block">
+    <div class="font-semibold">Trip types</div>
+    <p class="text-sm text-slate-600">Required and optional documents for each trip type</p>
+  </a>
+  <a href="{% url 'dashboard:catalog_list' 'customers' %}" class="card block">
+    <div class="font-semibold">Customers {% if to_confirm.customers %}<span class="pill pill-warn ml-1">{{ to_confirm.customers }} to confirm</span>{% endif %}</div>
+  </a>
+  <a href="{% url 'dashboard:catalog_list' 'loading-terminals' %}" class="card block">
+    <div class="font-semibold">Loading terminals {% if to_confirm.loading_terminals %}<span class="pill pill-warn ml-1">{{ to_confirm.loading_terminals }} to confirm</span>{% endif %}</div>
+  </a>
+  <a href="{% url 'dashboard:catalog_list' 'offload-points' %}" class="card block">
+    <div class="font-semibold">Offload points {% if to_confirm.offload_points %}<span class="pill pill-warn ml-1">{{ to_confirm.offload_points }} to confirm</span>{% endif %}</div>
+    <p class="text-sm text-slate-600">TAZAMA depots, private depots, retail stations</p>
+  </a>
+  <a href="{% url 'dashboard:catalog_list' 'products' %}" class="card block">
+    <div class="font-semibold">Products {% if to_confirm.products %}<span class="pill pill-warn ml-1">{{ to_confirm.products }} to confirm</span>{% endif %}</div>
+    <p class="text-sm text-slate-600">Diesel (LSD), petrol ...</p>
+  </a>
+</div>
+
+<h2 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">Shortage</h2>
+<div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <a href="{% url 'dashboard:loss_allowance' %}" class="card block">
+    <div class="font-semibold">Loss allowance</div>
+    <p class="text-sm text-slate-600">0.3% by default; set separately for each product</p>
+  </a>
+</div>
+
+<h2 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">Briefing</h2>
+<div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <a href="{% url 'dashboard:briefing_documents' %}" class="card block">
+    <div class="font-semibold">Briefing documents</div>
+    <p class="text-sm text-slate-600">What the briefing checks for trucks and drivers</p>
+  </a>
+</div>
+
+{% if request.user.is_admin %}
+<h2 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">People &amp; access</h2>
+<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <a href="/admin/accounts/user/" class="card block">
+    <div class="font-semibold">Users &amp; roles</div>
+    <p class="text-sm text-slate-600">Ops officers, ops managers, admins; PIN resets (admin site)</p>
+  </a>
+  <a href="/admin/accounts/tablet/" class="card block">
+    <div class="font-semibold">Tablets</div>
+    <p class="text-sm text-slate-600">Registered tablets stay signed in; revoke a lost one (admin site)</p>
+  </a>
+  <div class="card text-slate-500">
+    <div class="font-semibold">Audit log</div>
+    <p class="text-sm">Comes with the trip record</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

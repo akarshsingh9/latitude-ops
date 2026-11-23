@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Fleet</h1>
+{% partialdef body inline %}
+<div id="fleet-body">
+  <div class="mb-4 flex flex-wrap justify-end gap-2">
+    <a href="{% url 'dashboard:fleet_import' kind %}" class="btn btn-secondary">Import CSV</a>
+    <a href="{% url 'dashboard:fleet_add' kind %}" class="btn">Add {{ cfg.one }}</a>
+  </div>
+  <div class="mb-4 flex flex-wrap gap-2">
+    {% for key, label, count in tabs %}
+    <a href="{% url 'dashboard:fleet_list' key %}" hx-get="{% url 'dashboard:fleet_list' key %}" hx-target="#fleet-body" hx-swap="outerHTML" hx-push-url="true"
+       class="inline-flex min-h-11 items-center rounded-full px-4 {% if key == kind %}bg-blue-800 font-medium text-white{% else %}bg-white text-slate-800 ring-1 ring-slate-300{% endif %}">{{ label }} <span class="ml-2 opacity-70">{{ count }}</span></a>
+    {% endfor %}
+  </div>
+  {% if issue_count %}
+  <div class="mb-4 flex items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-amber-900">
+    {% if only_issues %}
+    <span>Showing the {{ issue_count }} that need fixing</span>
+    <a href="{% url 'dashboard:fleet_list' kind %}" hx-get="{% url 'dashboard:fleet_list' kind %}" hx-target="#fleet-body" hx-swap="outerHTML" hx-push-url="true" class="inline-flex min-h-11 items-center font-medium underline">Show all</a>
+    {% else %}
+    <span>{{ issue_count }} {{ cfg.one }}{{ issue_count|pluralize }} look{{ issue_count|pluralize:"s," }} wrong</span>
+    <a href="?issues=1" hx-get="?issues=1" hx-target="#fleet-body" hx-swap="outerHTML" hx-push-url="true" class="inline-flex min-h-11 items-center font-medium underline">Fix</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  <form method="get" class="mb-4" hx-get="{% url 'dashboard:fleet_list' kind %}" hx-target="#fleet-body" hx-swap="outerHTML">
+    <input id="fleet-q" name="q" value="{{ q }}" placeholder="Search" class="input max-w-xs">
+    {% if only_issues %}<input type="hidden" name="issues" value="1">{% endif %}
+  </form>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+    <table class="w-full text-left">
+      <thead class="border-b border-slate-200 bg-slate-50">
+        {% if kind == "drivers" %}
+        <tr><th class="th">Driver</th><th class="th">Phone</th><th class="th">Status</th><th class="th"></th></tr>
+        {% elif kind == "trailers" %}
+        <tr><th class="th">Fleet #</th><th class="th">Registration</th><th class="th">Type</th><th class="th">Interlink set</th><th class="th">Status</th><th class="th"></th></tr>
+        {% else %}
+        <tr><th class="th">Fleet #</th><th class="th">Registration</th><th class="th">Status</th><th class="th"></th></tr>
+        {% endif %}
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for row in rows %}
+        <tr>
+          {% if kind == "drivers" %}
+          <td class="td font-medium">{{ row.name }}</td>
+          <td class="td">{% for phone in row.phones_display %}<div class="whitespace-nowrap">{{ phone }}</div>{% empty %}—{% endfor %}{% if row.data_issue %}<div class="text-sm text-amber-800">{{ row.data_issue }}</div>{% endif %}</td>
+          {% else %}
+          <td class="td font-medium">{{ row.fleet_no }}{% if row.is_provisional %} <a href="{% url 'dashboard:to_confirm' %}" class="pill pill-warn">To confirm</a>{% endif %}</td>
+          <td class="td">{{ row.registration|default:"—" }}{% if row.data_issue %}<div class="text-sm text-amber-800">{{ row.data_issue }}</div>{% endif %}</td>
+          {% if kind == "trailers" %}
+          <td class="td">{{ row.get_kind_display }}</td>
+          <td class="td">{% with s=row.interlink_set %}{% if s %}Set {{ s.number }} · with {% if s.semi_id == row.pk %}{{ s.link.fleet_no }}{% else %}{{ s.semi.fleet_no }}{% endif %}{% else %}—{% endif %}{% endwith %}</td>
+          {% endif %}
+          {% endif %}
+          <td class="td"><span class="pill {% if row.status == 'active' %}bg-blue-50 text-blue-800{% endif %}">{{ row.get_status_display }}</span></td>
+          <td class="td text-right"><a href="{% url 'dashboard:fleet_edit' kind row.pk %}" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-800 underline">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td class="td text-slate-500" colspan="6">Nothing here yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endpartialdef %}
+{% endblock %}

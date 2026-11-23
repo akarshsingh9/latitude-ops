@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:trip_types' %}" class="text-blue-800 underline">Trip types</a></p>
+<h1 class="mb-4 text-2xl font-semibold">{% if instance %}Edit {{ instance.code }}{% else %}Add trip type{% endif %}</h1>
+<form method="post" class="space-y-6">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="text-sm text-red-700">{{ error }}</p>{% endfor %}
+  <div class="card max-w-xl space-y-4">
+    {% include "dashboard/_field.html" with field=form.code %}
+    {% include "dashboard/_field.html" with field=form.name %}
+    <label class="flex min-h-11 items-center gap-3">{{ form.active }} Active</label>
+  </div>
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Documents</h2>
+    <div class="grid gap-x-6 gap-y-2 md:grid-cols-2">
+      {% for field in form.document_fields %}
+      <div class="flex items-center justify-between gap-3">
+        <label for="{{ field.id_for_label }}" class="text-sm">{{ field.label }}</label>
+        <div class="w-36 shrink-0">{{ field }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 grid max-w-xl gap-4">
+      {% include "dashboard/_field.html" with field=form.new_required %}
+      {% include "dashboard/_field.html" with field=form.new_optional %}
+    </div>
+  </div>
+  <div class="flex gap-3">
+    <button class="btn">Save</button>
+    <a href="{% url 'dashboard:trip_types' %}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

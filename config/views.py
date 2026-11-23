@@ -46,9 +46,5 @@ def tablet_home(request):
     return render(request, "tablet/home.html")
 
 
-def dashboard_home(request):
-    return render(request, "dashboard/home.html")
-
-
 def ping(request):
     return render(request, "_smoke.html#ping", {"server_time": timezone.localtime()})

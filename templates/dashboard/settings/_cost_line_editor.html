@@ -1,0 +1,25 @@
+<div x-data="costLines({{ formset.total_form_count }})" class="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+  <div x-ref="mgmt">{{ formset.management_form }}</div>
+  <div class="hidden border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-500 xl:grid xl:grid-cols-[minmax(9rem,2fr)_5.5rem_6.5rem_7.5rem_4.5rem_minmax(7rem,1.5fr)_6rem_auto] xl:gap-2">
+    <div>Line</div><div>Currency</div><div>Default</div><div>Unit</div><div>Qty</div><div>Note on voucher</div><div>New vouchers</div><div class="w-24"></div>
+  </div>
+  <div x-ref="rows">
+    {% for form in formset %}{% include "dashboard/settings/_cost_line_row.html" %}{% endfor %}
+  </div>
+  <template x-ref="tpl">{% include "dashboard/settings/_cost_line_row.html" with form=formset.empty_form %}</template>
+  <div class="p-3"><button type="button" class="btn btn-secondary" @click="add()">Add line</button></div>
+</div>
+<script>
+  // Adds a blank line by copying the hidden template row and bumping the formset count.
+  document.addEventListener("alpine:init", () => {
+    Alpine.data("costLines", (count) => ({
+      count,
+      add() {
+        const html = this.$refs.tpl.innerHTML.replaceAll("__prefix__", this.count);
+        this.$refs.rows.insertAdjacentHTML("beforeend", html);
+        this.count++;
+        this.$refs.mgmt.querySelector("[name$=TOTAL_FORMS]").value = this.count;
+      },
+    }));
+  });
+</script>

@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:settings' %}" class="text-blue-800 underline">Settings</a></p>
+<h1 class="mb-4 text-2xl font-semibold">To confirm</h1>
+{% for group in groups %}
+<h2 class="mb-2 mt-6 text-sm font-semibold uppercase tracking-wider text-slate-500">{{ group.title }}</h2>
+<div class="card divide-y divide-slate-100">
+  {% for entry in group.pending %}
+  <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+    <div>
+      <div class="font-medium">{{ entry }}</div>
+      <div class="text-sm text-slate-500">{% if entry.created_on_tablet %}Added on {{ entry.created_on_tablet.display_name }}{% endif %}{% if entry.data_issue %} · {{ entry.data_issue }}{% endif %}</div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="post" action="{% url 'dashboard:confirm_entry' group.slug entry.pk %}">{% csrf_token %}<button class="btn">Confirm</button></form>
+      {% if group.targets %}
+      <form method="post" action="{% url 'dashboard:merge_entry' group.slug entry.pk %}" class="flex gap-2">
+        {% csrf_token %}
+        <select name="target" required class="input w-48">
+          <option value="">Merge into ...</option>
+          {% for target in group.targets %}<option value="{{ target.pk }}">{{ target }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-secondary">Merge</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% empty %}
+<p class="text-slate-600">Nothing to confirm.</p>
+{% endfor %}
+{% endblock %}

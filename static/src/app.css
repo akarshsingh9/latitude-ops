@@ -14,4 +14,28 @@ html {
   .btn-secondary {
     @apply bg-white text-slate-800 ring-1 ring-slate-300 active:bg-slate-100;
   }
+  .input {
+    @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base;
+  }
+  .nav-link {
+    @apply inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-slate-700;
+  }
+  .nav-link-on {
+    @apply border-blue-800 font-medium text-blue-800;
+  }
+  .card {
+    @apply rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-sm text-slate-700;
+  }
+  .pill-warn {
+    @apply bg-amber-100 text-amber-900;
+  }
+  .th {
+    @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .td {
+    @apply px-3 py-2 align-middle;
+  }
 }

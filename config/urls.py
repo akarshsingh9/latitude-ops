@@ -8,7 +8,7 @@ urlpatterns = [
     path("health", views.health),
     path("pdf-test/", views.pdf_test),
     path("_ping/", views.ping),
-    path("dashboard/", views.dashboard_home),
+    path("dashboard/", include("apps.dashboard.urls")),
     path("admin/", admin.site.urls),
     path("", include("apps.accounts.urls")),
     path("", include("apps.signoffs.urls")),

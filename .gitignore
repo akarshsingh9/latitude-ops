@@ -14,3 +14,6 @@ bin/
 *.zip
 backups/
 logs/
+
+# Copies of Myca master data (includes driver phone numbers): never commit
+/data/

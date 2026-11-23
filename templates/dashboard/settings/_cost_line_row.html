@@ -1,0 +1,13 @@
+<div x-data="{ removed: false }" x-show="!removed" class="grid grid-cols-2 gap-2 border-b border-slate-100 p-3 xl:grid-cols-[minmax(9rem,2fr)_5.5rem_6.5rem_7.5rem_4.5rem_minmax(7rem,1.5fr)_6rem_auto] xl:items-start">
+  <div class="col-span-2 xl:col-span-1">{{ form.name }}{{ form.name.errors }}</div>
+  <div>{{ form.currency }}</div>
+  <div>{{ form.amount }}{{ form.amount.errors }}</div>
+  <div>{{ form.unit }}</div>
+  <div>{{ form.default_quantity }}{{ form.default_quantity.errors }}</div>
+  <div class="col-span-2 xl:col-span-1">{{ form.note }}</div>
+  <label class="flex min-h-11 items-center gap-2 whitespace-nowrap text-sm">{{ form.on_by_default }} Pre-filled</label>
+  <div>
+    {{ form.DELETE }}
+    <button type="button" class="btn btn-secondary" @click="$refs.del.checked = true; removed = true">Remove</button>
+  </div>
+</div>
