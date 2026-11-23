@@ -10,7 +10,7 @@ Build order and stage prompts: @docs/BUILD_PLAN.md
 Wireframes (exported images): docs/wireframes/
 
 ## Stack
-- Python 3.12, Django 5.2 LTS, PostgreSQL 16
+- Python 3.15, Django 6.1 (not LTS; move to 6.2 LTS when released), PostgreSQL 16
 - Server-rendered Django templates + HTMX 2 + Alpine.js; Tailwind via the standalone CLI (no Node)
 - signature_pad (driver signatures), WeasyPrint (PDFs), WhiteNoise (static)
 - Runs directly on Windows Server (no Docker): Waitress serves Django, Caddy does HTTPS, both run as
@@ -19,7 +19,7 @@ Wireframes (exported images): docs/wireframes/
 - Tests: pytest + pytest-django; lint/format: ruff
 
 ## Commands
-- Setup (once): `py -3.12 -m venv .venv` then `.venv\Scripts\pip install -r requirements.txt`; copy `.env.example` to `.env`
+- Setup (once): `uv venv --python 3.15 .venv` then `uv pip install --python .venv\Scripts\python.exe -r requirements.txt`; copy `.env.example` to `.env` (details: docs/DEV_SETUP.md)
 - Run: `.venv\Scripts\python manage.py runserver` (app on http://localhost:8000)
 - Tests: `.venv\Scripts\pytest`
 - One test: `.venv\Scripts\pytest apps/pettycash/tests/test_payout.py -k rounding`

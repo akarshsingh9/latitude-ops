@@ -36,10 +36,11 @@ if (-not (Test-Path "$Root\manage.py")) { throw "manage.py not found in $Root. R
 New-Item -ItemType Directory -Force "$Root\logs", "$Root\backups", "$Root\bin" | Out-Null
 
 # ---- 1. software
-Step "Installing Python 3.12, PostgreSQL 16, Caddy, MSYS2 (for PDF libraries)"
-if (-not (Have py))    { Winget-Install "Python.Python.3.12" }
+Step "Installing Python 3.15, PostgreSQL 16, Caddy, Git, MSYS2 (for PDF libraries)"
+if (-not (Have py))    { Winget-Install "Python.Python.3.15" }
 if (-not (Test-Path "C:\Program Files\PostgreSQL\16\bin\psql.exe")) { Winget-Install "PostgreSQL.PostgreSQL.16" }
 if (-not (Have caddy)) { Winget-Install "CaddyServer.Caddy" }
+if (-not (Have git))   { Winget-Install "Git.Git" }              # update-windows.ps1 runs 'git pull'
 if (-not (Test-Path "C:\msys64\usr\bin\bash.exe")) { Winget-Install "MSYS2.MSYS2" }
 Refresh-Path
 $Pg = "C:\Program Files\PostgreSQL\16\bin"
@@ -51,15 +52,17 @@ if ($LASTEXITCODE -ne 0) { throw "Could not install Pango through MSYS2." }
 
 # ---- 2. python environment
 Step "Python environment"
-if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) { py -3.12 -m venv "$Root\.venv" }
+if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) { py -3.15 -m venv "$Root\.venv" }
 & "$Root\.venv\Scripts\python.exe" -m pip install --upgrade pip
 & "$Root\.venv\Scripts\pip.exe" install -r "$Root\requirements.txt"
 if ($LASTEXITCODE -ne 0) { throw "pip install failed." }
 
 # ---- 3. tailwind (standalone exe)
 Step "Tailwind CLI"
-if (-not (Test-Path "$Root\bin\tailwindcss.exe")) {
-    Invoke-WebRequest "https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-windows-x64.exe" -OutFile "$Root\bin\tailwindcss.exe"
+$TailwindVersion = "v4.3.5"    # pinned: a new major version could change how the CSS builds
+$HaveTailwind = (Test-Path "$Root\bin\tailwindcss.exe") -and ((& "$Root\bin\tailwindcss.exe" --help 2>&1 | Out-String) -match [regex]::Escape("tailwindcss $TailwindVersion"))
+if (-not $HaveTailwind) {
+    Invoke-WebRequest "https://github.com/tailwindlabs/tailwindcss/releases/download/$TailwindVersion/tailwindcss-windows-x64.exe" -OutFile "$Root\bin\tailwindcss.exe"
 }
 
 # ---- 4. database
@@ -111,7 +114,7 @@ function Register-AppTask($name, $exe, $arguments) {
                 -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable -AllowStartIfOnBatteries
     Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -User "SYSTEM" -RunLevel Highest | Out-Null
 }
-Register-AppTask "LatitudeOps-App"   "$Root\.venv\Scripts\waitress-serve.exe" "--listen=127.0.0.1:$AppPort config.wsgi:application"
+Register-AppTask "LatitudeOps-App"   "$Root\.venv\Scripts\waitress-serve.exe" "--listen=127.0.0.1:$AppPort --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto config.wsgi:application"
 Register-AppTask "LatitudeOps-Caddy" $CaddyExe "run --config `"$Root\Caddyfile`" --adapter caddyfile"
 
 Step "Firewall (HTTPS in; the app port stays local)"

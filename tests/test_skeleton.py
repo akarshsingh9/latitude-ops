@@ -1,0 +1,56 @@
+import pytest
+from django.contrib.auth import get_user_model
+
+from config.settings import base
+
+
+@pytest.mark.django_db
+def test_health_is_public_and_reports_db(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "db": "ok"}
+
+
+@pytest.mark.django_db
+def test_pdf_test_requires_staff(client):
+    response = client.get("/pdf-test/")
+    assert response.status_code == 302
+    assert "/admin/login/" in response["Location"]
+
+
+@pytest.mark.django_db
+def test_pdf_test_renders_pdf_for_staff(client):
+    user = get_user_model().objects.create_user("staff", password="x", is_staff=True)
+    client.force_login(user)
+    response = client.get("/pdf-test/")
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("url", ["/", "/dashboard/"])
+def test_placeholder_pages_load_assets_and_csrf_header(client, url):
+    html = client.get(url).content.decode()
+    assert "css/app.css" in html
+    assert "vendor/htmx.min.js" in html
+    assert "vendor/alpine.min.js" in html
+    assert "X-CSRFToken" in html
+    # The HTMX button swaps into this element, so it must be on the page.
+    assert 'id="ping-result"' in html
+
+
+def test_tablet_viewport_is_1280_wide(client):
+    assert "width=1280" in client.get("/").content.decode()
+
+
+def test_ping_returns_htmx_fragment_only(client):
+    html = client.get("/_ping/").content.decode()
+    assert "Server time:" in html
+    assert "<html" not in html
+
+
+def test_core_settings():
+    assert base.AUTH_USER_MODEL == "accounts.User"
+    assert base.TIME_ZONE == "Africa/Lusaka"
+    assert base.USE_TZ is True
+    assert base.PASSWORD_HASHERS[0].endswith("Argon2PasswordHasher")

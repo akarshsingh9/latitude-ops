@@ -1,0 +1,7 @@
+{% extends "pdf/base.html" %}
+{% block content %}
+<h1>PDF test</h1>
+<p>If you can read this, WeasyPrint is working.</p>
+<p>Server time: {{ server_time|date:"Y-m-d H:i:s" }} (Africa/Lusaka)</p>
+<p>Python {{ python_version }} · WeasyPrint {{ weasyprint_version }}</p>
+{% endblock %}

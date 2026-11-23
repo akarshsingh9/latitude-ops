@@ -1,0 +1,11 @@
+{% extends "_base.html" %}
+{% block viewport %}width=1280, initial-scale=1{% endblock %}
+{% block body_class %}h-[800px] w-[1280px] overflow-hidden{% endblock %}
+{% block body %}
+<header class="flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
+  <span class="text-lg font-semibold">Latitude Ops</span>
+</header>
+<main class="h-[calc(800px-3.5rem)] overflow-y-auto p-6">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
