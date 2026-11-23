@@ -28,9 +28,10 @@ def test_pdf_test_renders_pdf_for_staff(client):
     assert response.content.startswith(b"%PDF")
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize("url", ["/", "/dashboard/"])
-def test_placeholder_pages_load_assets_and_csrf_header(client, url):
-    html = client.get(url).content.decode()
+def test_placeholder_pages_load_assets_and_csrf_header(tablet_client, url):
+    html = tablet_client.get(url).content.decode()
     assert "css/app.css" in html
     assert "vendor/htmx.min.js" in html
     assert "vendor/alpine.min.js" in html
@@ -39,8 +40,9 @@ def test_placeholder_pages_load_assets_and_csrf_header(client, url):
     assert 'id="ping-result"' in html
 
 
-def test_tablet_viewport_is_1280_wide(client):
-    assert "width=1280" in client.get("/").content.decode()
+@pytest.mark.django_db
+def test_tablet_viewport_is_1280_wide(tablet_client):
+    assert "width=1280" in tablet_client.get("/").content.decode()
 
 
 def test_ping_returns_htmx_fragment_only(client):

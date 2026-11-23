@@ -1,0 +1,13 @@
+{% extends "tablet/base.html" %}
+{% block title %}Register tablet · Latitude Ops{% endblock %}
+{% block content %}
+<form method="post" class="mx-auto mt-24 w-[480px] rounded-2xl bg-white p-8 shadow">
+  {% csrf_token %}
+  <h1 class="mb-6 text-2xl font-semibold">Register this tablet</h1>
+  {% if error %}<p role="alert" class="mb-4 text-red-700">{{ error }}</p>{% endif %}
+  <label for="code" class="mb-2 block text-slate-600">Enrolment code</label>
+  <input id="code" name="code" autocomplete="off" autocapitalize="characters" autofocus
+         class="mb-6 h-14 w-full rounded-lg border border-slate-300 px-4 text-2xl tracking-widest uppercase">
+  <button type="submit" class="h-14 w-full rounded-lg bg-blue-700 text-lg font-semibold text-white">Register</button>
+</form>
+{% endblock %}

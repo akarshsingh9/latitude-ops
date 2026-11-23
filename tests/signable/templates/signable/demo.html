@@ -1,0 +1,21 @@
+{% extends "tablet/base.html" %}
+{% block content %}
+{# Own element, not a wrapper: htmx attributes are inherited, and hx-select here would hit the modal button. #}
+<div hx-get="{{ request.path }}" hx-trigger="signoff-done from:body"
+     hx-target="#demo" hx-select="#demo" hx-swap="outerHTML"></div>
+<div id="demo">
+  <h1 class="mb-4 text-2xl font-semibold">{{ voucher.signoff_summary }} · v{{ voucher.version }}</h1>
+  {% if next_step and next_step.method == "pin" %}
+    <button class="h-14 rounded-xl bg-blue-700 px-6 text-lg font-semibold text-white"
+            hx-get="{% url 'signoff-modal' voucher.FORM_TYPE voucher.pk next_step.name %}"
+            hx-target="#modal">Sign as {{ next_step.display }}</button>
+  {% elif next_step %}
+    <p>Next: {{ next_step.display }} (signature screen comes in stage 4)</p>
+  {% else %}
+    <p>All signed.</p>
+  {% endif %}
+  <ul class="mt-6 space-y-1">
+    {% for e in log %}<li>{{ e.type }} · {{ e.step }} · {{ e.signer_name }} · v{{ e.version }}{% if e.reason %} · {{ e.reason }}{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

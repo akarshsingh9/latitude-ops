@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../templates";
+@source "../../tests/signable/templates";
 
 html {
   touch-action: manipulation;
