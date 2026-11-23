@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+media/
+staticfiles/
+static/css/app.css
+bin/tailwindcss
+.claude/settings.local.json
+*.zip
+backups/
+logs/
