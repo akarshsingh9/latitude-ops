@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:settings' %}" class="text-blue-800 underline">Settings</a></p>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold">{{ cfg.title }}</h1>
+  <a href="{% url 'dashboard:catalog_add' slug %}" class="btn">Add {{ cfg.one }}</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+  <table class="w-full text-left">
+    <thead class="border-b border-slate-200 bg-slate-50">
+      <tr><th class="th">Name</th>{% if slug == "offload-points" %}<th class="th">Type</th>{% elif slug == "products" %}<th class="th">Loss allowance</th>{% endif %}<th class="th"></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for row in rows %}
+      <tr>
+        <td class="td font-medium">{{ row.name }}{% if row.is_provisional %} <a href="{% url 'dashboard:to_confirm' %}" class="pill pill-warn">To confirm</a>{% endif %}</td>
+        {% if slug == "offload-points" %}<td class="td">{{ row.get_kind_display }}</td>{% elif slug == "products" %}<td class="td">{{ row.loss_allowance_pct|floatformat:"-3" }}%</td>{% endif %}
+        <td class="td text-right"><a href="{% url 'dashboard:catalog_edit' slug row.pk %}" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-800 underline">Edit</a></td>
+      </tr>
+      {% empty %}
+      <tr><td class="td text-slate-500" colspan="3">Nothing here yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

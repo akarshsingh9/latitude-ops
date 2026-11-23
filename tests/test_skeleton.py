@@ -29,14 +29,22 @@ def test_pdf_test_renders_pdf_for_staff(client):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("url", ["/", "/dashboard/"])
-def test_placeholder_pages_load_assets_and_csrf_header(tablet_client, url):
-    html = tablet_client.get(url).content.decode()
+def test_tablet_placeholder_loads_assets_and_csrf_header(tablet_client):
+    html = tablet_client.get("/").content.decode()
     assert "css/app.css" in html
     assert "vendor/htmx.min.js" in html
     assert "vendor/alpine.min.js" in html
     assert "X-CSRFToken" in html
     # The HTMX button swaps into this element, so it must be on the page.
+    assert 'id="ping-result"' in html
+
+
+@pytest.mark.django_db
+def test_dashboard_home_loads_assets_and_csrf_header(dashboard_client):
+    html = dashboard_client.get("/dashboard/").content.decode()
+    assert "css/app.css" in html
+    assert "vendor/htmx.min.js" in html
+    assert "X-CSRFToken" in html
     assert 'id="ping-result"' in html
 
 

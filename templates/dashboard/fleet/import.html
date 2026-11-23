@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:fleet_list' kind %}" class="text-blue-800 underline">{{ cfg.many }}</a></p>
+<h1 class="mb-4 text-2xl font-semibold">Import {{ cfg.many|lower }} from CSV</h1>
+<p class="mb-4 max-w-xl text-sm text-slate-600">
+  {% if kind == "drivers" %}Columns: name, phone, status.{% else %}Columns: fleet_no, registration, status.{% endif %}
+  Registrations and phone numbers are tidied; rows that cannot be fixed are still imported and marked.
+</p>
+<form method="post" enctype="multipart/form-data" class="max-w-xl space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  {% csrf_token %}
+  {% for field in form %}{% include "dashboard/_field.html" %}{% endfor %}
+  <button class="btn">Import</button>
+</form>
+{% if report %}
+<h2 class="mb-2 mt-6 text-lg font-semibold">Result</h2>
+<pre class="overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100">{{ report.render }}</pre>
+{% endif %}
+{% endblock %}

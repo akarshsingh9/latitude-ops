@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:settings' %}" class="text-blue-800 underline">Settings</a></p>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold">Trip types</h1>
+  <a href="{% url 'dashboard:trip_type_add' %}" class="btn">Add trip type</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+  <table class="w-full text-left">
+    <thead class="border-b border-slate-200 bg-slate-50">
+      <tr><th class="th">Code</th><th class="th">Name</th><th class="th">Required</th><th class="th">Optional</th><th class="th"></th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for trip_type, required, optional in summary %}
+      <tr>
+        <td class="td font-medium">{{ trip_type.code }}</td>
+        <td class="td">{{ trip_type.name }}{% if not trip_type.active %} <span class="pill">Inactive</span>{% endif %}</td>
+        <td class="td">{{ required }}</td><td class="td">{{ optional }}</td>
+        <td class="td text-right"><a href="{% url 'dashboard:trip_type_edit' trip_type.pk %}" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-800 underline">Edit</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

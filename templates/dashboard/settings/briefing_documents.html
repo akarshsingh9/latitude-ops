@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:settings' %}" class="text-blue-800 underline">Settings</a></p>
+<h1 class="mb-1 text-2xl font-semibold">Briefing documents</h1>
+<p class="mb-4 text-sm text-slate-600">Rows on the briefing checklist. Whether each one is valid is marked at the briefing, not stored here.</p>
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  {{ formset.non_form_errors }}
+  <div class="card space-y-2">
+    {% for form in formset %}
+    <div class="grid grid-cols-2 items-center gap-2 border-b border-slate-100 pb-2 md:grid-cols-[2fr_8rem_6rem_6rem]">
+      {{ form.id }}
+      <div>{{ form.name }}{{ form.name.errors }}</div>
+      <div>{{ form.applies_to }}</div>
+      <div>{{ form.sort_order }}</div>
+      <label class="flex min-h-11 items-center gap-2 text-sm">{{ form.active }} Active</label>
+      {% if form.non_field_errors %}<p class="col-span-2 text-sm text-red-700">{{ form.non_field_errors }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <button class="btn">Save</button>
+</form>
+{% endblock %}

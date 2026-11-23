@@ -1,0 +1,19 @@
+{% extends "_base.html" %}
+{% block title %}Sign in · Latitude Ops{% endblock %}
+{% block body %}
+<main class="mx-auto mt-16 max-w-sm p-4">
+  <h1 class="mb-6 text-sm font-bold uppercase tracking-wider text-blue-800">Latitude Ops · Office</h1>
+  <form method="post" class="space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p class="text-sm text-red-700">{{ form.non_field_errors.0 }}</p>{% endif %}
+    <label class="block text-sm font-medium">Username
+      <input name="username" autocomplete="username" autofocus required class="input mt-1">
+    </label>
+    <label class="block text-sm font-medium">Password
+      <input name="password" type="password" autocomplete="current-password" required class="input mt-1">
+    </label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn w-full">Sign in</button>
+  </form>
+</main>
+{% endblock %}

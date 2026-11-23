@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<p class="mb-2 text-sm"><a href="{% url 'dashboard:settings' %}" class="text-blue-800 underline">Settings</a></p>
+<h1 class="mb-4 text-2xl font-semibold">Loss allowance</h1>
+<form method="post" class="max-w-lg space-y-4">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  <div class="card divide-y divide-slate-100">
+    {% for form in formset %}
+    <div class="py-2">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-medium">{{ form.instance.name }}</span>
+        <span class="flex items-center gap-2"><span class="w-28">{{ form.loss_allowance_pct }}</span>%</span>
+        {{ form.id }}
+      </div>
+      {{ form.loss_allowance_pct.errors }}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="text-sm text-slate-600">Share of litres loaded that is allowed to go missing before a shortage is charged.</p>
+  <button class="btn">Save</button>
+</form>
+{% endblock %}

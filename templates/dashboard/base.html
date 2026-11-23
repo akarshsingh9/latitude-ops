@@ -1,15 +1,22 @@
 {% extends "_base.html" %}
 {% block body %}
-<header class="bg-slate-800 text-white">
-  <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
-    <span class="font-semibold">Latitude Ops</span>
-    <span>Trips</span>
-    <span>Approvals</span>
-    <span>Fleet</span>
-    <span>Settings</span>
+<header class="border-b border-slate-200 bg-white">
+  <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1 gap-y-1 px-4">
+    <a href="{% url 'dashboard:home' %}" class="mr-4 py-3 text-sm font-bold uppercase tracking-wider text-blue-800">Latitude Ops · Office</a>
+    <a href="{% url 'dashboard:trips' %}" class="nav-link {% if '/dashboard/trips/' in request.path %}nav-link-on{% endif %}">Trips</a>
+    <a href="{% url 'dashboard:approvals' %}" class="nav-link {% if '/dashboard/approvals/' in request.path %}nav-link-on{% endif %}">Approvals</a>
+    <a href="{% url 'dashboard:fleet' %}" class="nav-link {% if '/dashboard/fleet/' in request.path %}nav-link-on{% endif %}">Fleet &amp; drivers</a>
+    <a href="{% url 'dashboard:settings' %}" class="nav-link {% if '/dashboard/settings/' in request.path %}nav-link-on{% endif %}">Settings</a>
+    {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'dashboard:logout' %}" class="ml-auto flex items-center gap-3 py-1">
+      {% csrf_token %}
+      <span class="hidden text-sm text-slate-600 sm:inline">{{ request.user.get_full_name|default:request.user.username }}{% if request.user.role %} · {{ request.user.get_role_display }}{% endif %}</span>
+      <button class="btn btn-secondary">Sign out</button>
+    </form>
+    {% endif %}
   </nav>
 </header>
-<main class="mx-auto max-w-6xl p-4">
+<main class="mx-auto {% block main_width %}max-w-6xl{% endblock %} p-4">
   {% block content %}{% endblock %}
 </main>
 <div id="modal"></div>

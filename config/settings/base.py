@@ -57,7 +57,8 @@ TEMPLATES = [
 DATABASES = {"default": env.db("DATABASE_URL")}
 
 AUTH_USER_MODEL = "accounts.User"
-LOGIN_URL = "/admin/login/"
+LOGIN_URL = "/dashboard/login/"
+LOGIN_REDIRECT_URL = "/dashboard/"
 
 # Argon2 first: new passwords use it; the PBKDF2 fallback only verifies older hashes.
 PASSWORD_HASHERS = [

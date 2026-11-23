@@ -64,3 +64,15 @@ def voucher(db):
     from tests.signable.models import DemoVoucher
 
     return DemoVoucher.objects.create(usd_total=Decimal("1037.00"))
+
+
+@pytest.fixture
+def dashboard_user(make_user):
+    # Any signed-in user may use Fleet and Settings, so this one has no role at all.
+    return make_user("clerk", role="", pin=None, specimen=False)
+
+
+@pytest.fixture
+def dashboard_client(client, dashboard_user):
+    client.force_login(dashboard_user)
+    return client
