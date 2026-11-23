@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    env:
+      DATABASE_URL: postgres://latitude:latitude@localhost:5432/latitude
+      DJANGO_DEBUG: "1"
+      WEASYPRINT_DLL_DIRECTORIES: C:\msys64\mingw64\bin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+
+      - uses: ikalnytskyi/action-setup-postgres@v9
+        with:
+          postgres-version: "16"
+          username: latitude
+          password: latitude
+          database: latitude
+
+      - name: Install Pango (WeasyPrint)
+        run: C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm --needed mingw-w64-x86_64-pango"
+
+      - name: Install Python packages
+        run: |
+          uv venv --python 3.15 .venv
+          uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+
+      - name: Lint
+        run: |
+          .venv\Scripts\ruff check .
+          .venv\Scripts\ruff format --check .
+
+      - name: Django deploy check (prod settings)
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_SECRET_KEY: ci-only-secret-key-ci-only-secret-key-ci-only-secret-key-12345
+          ALLOWED_HOSTS: ops.example.co.zm
+          CSRF_TRUSTED_ORIGINS: https://ops.example.co.zm
+        run: .venv\Scripts\python manage.py check --deploy
+
+      - name: Tests
+        run: .venv\Scripts\pytest

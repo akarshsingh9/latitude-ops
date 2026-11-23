@@ -8,7 +8,8 @@ __pycache__/
 media/
 staticfiles/
 static/css/app.css
-bin/tailwindcss
+bin/
+.venv/
 .claude/settings.local.json
 *.zip
 backups/
