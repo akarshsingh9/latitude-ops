@@ -1,8 +1,8 @@
 {% extends "_base.html" %}
-{% block title %}Sign in · Latitude Ops{% endblock %}
+{% block title %}Sign in · Latitude Trucking{% endblock %}
 {% block body %}
 <main class="mx-auto mt-16 max-w-sm p-4">
-  <h1 class="mb-6 text-sm font-bold uppercase tracking-wider text-blue-800">Latitude Ops · Office</h1>
+  <h1 class="mb-6 text-sm font-bold uppercase tracking-wider text-blue-800">Latitude Trucking</h1>
   <form method="post" class="space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
     {% csrf_token %}
     {% if form.non_field_errors %}<p class="text-sm text-red-700">{{ form.non_field_errors.0 }}</p>{% endif %}

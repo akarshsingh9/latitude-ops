@@ -8,7 +8,7 @@ Myca exports (trucks, trailers, drivers, trip types, route budgets) and the agre
 |---|---|---|
 | Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, debrief, shortage, documents returned, closes trips |
 | Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, resolves disputes, approves briefing overrides |
-| Admin | Web dashboard | Users, tablets, PIN resets, audit log (Django admin site, staff only) |
+| Admin | Web dashboard | Users, tablets, PIN resets, audit log. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
 | Driver | Tablet only, no account | Signs with a stylus on the ops officer's tablet |
 
 There is no cashier. The ops officer who prepares the voucher also pays out.
@@ -46,7 +46,7 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
   | L | Local Parrogate | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, weighbridge ticket | Toll road fee receipt, declaration of shortage, shortage incident report, other |
   | EO | Edible Oil | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, clearance certificate, commercial invoice, customs release order, customs declaration, customs exit note, loading weighbridge ticket, delivery weighbridge ticket | Toll road fee receipt, road tax receipt, Tanzania road tax, Tanzania income tax, fuel purchase receipt, declaration of shortage, shortage incident report, other |
   | FL | Fuel Local | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, fuel received voucher, gate pass | Toll road fee receipt, fuel purchase receipt, declaration of shortage, shortage incident report, other |
-  | LV | Local Vamara | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist (the Myca screenshot was cut off here; check for more) | Gate pass, weighbridge ticket, toll road fee receipt, declaration of shortage, shortage incident report, other |
+  | LV | Local Vamara | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist (checked against Myca: this is the full list) | Gate pass, weighbridge ticket, toll road fee receipt, declaration of shortage, shortage incident report, other |
 - **Routes + cost lines:** route name (Myca names: DAR - ZAMBIA, LUSAKA - BEIRA, …) and its petty-cash lines:
   name, currency (USD/ZMW), default amount *or* rate × unit (per night, per km, per day), note, on-by-default yes/no.
   Lines come from Latitude's paper vouchers first; Myca's route budgets only seed routes with no paper voucher.

@@ -82,7 +82,7 @@ TRIP_TYPES = {
         COMMON + ["Fuel received voucher", "Gate pass"],
         ["Toll road fee receipt", "Fuel purchase receipt"] + SHORTAGE,
     ),
-    # The Myca screenshot was cut off after "document return checklist"; check for more.
+    # Checked against Myca: LV really has only these five required documents.
     "LV": (
         "Local Vamara",
         list(COMMON),

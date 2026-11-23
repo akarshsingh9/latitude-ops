@@ -82,3 +82,8 @@ def test_format_phone_groups_zambian_numbers():
     assert format_phone("+260966063505") == "+260 966 063 505"
     assert format_phone("+265987470543") == "+265 987 470 543"
     assert format_phone("call the office") == "call the office"
+
+
+def test_adding_a_leading_plus_is_not_reported_as_a_fix():
+    assert normalise_phones("260966063505") == (["+260966063505"], [], [])
+    assert normalise_phones("0966063505")[2] == ["0966063505 → +260966063505"]

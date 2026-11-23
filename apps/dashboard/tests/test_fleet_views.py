@@ -56,7 +56,7 @@ def test_htmx_tab_switch_returns_fragment_only(dashboard_client):
     html = response.content.decode()
     assert "LTF074" in html and 'id="fleet-body"' in html
     assert "Add trailer" in html  # the buttons follow the tab
-    assert "<html" not in html and "Latitude Ops" not in html
+    assert "<html" not in html and "Latitude Trucking" not in html
     assert "HX-Request" in response["Vary"]
 
 
@@ -143,3 +143,75 @@ def test_csv_upload_with_wrong_columns_shows_an_error(dashboard_client):
     upload = SimpleUploadedFile("x.csv", b"colour\nred\n", content_type="text/csv")
     response = dashboard_client.post("/dashboard/fleet/trucks/import/", {"file": upload})
     assert "Missing column" in response.content.decode()
+
+
+def test_add_trailer_form_has_type_and_interlink_partner(dashboard_client):
+    html = dashboard_client.get("/dashboard/fleet/trailers/add/").content.decode()
+    assert 'name="kind"' in html and 'name="interlink_partner"' in html
+
+
+def test_add_interlink_semi_with_its_link_partner(dashboard_client):
+    link = Trailer.objects.create(fleet_no="LTL005", registration="BAK1111ZM")
+    response = dashboard_client.post(
+        "/dashboard/fleet/trailers/add/",
+        {
+            "fleet_no": "LTS005",
+            "registration": "BAK2222ZM",
+            "kind": "",
+            "interlink_partner": link.pk,
+            "status": "active",
+        },
+    )
+    assert response.status_code == 302
+    semi = Trailer.objects.get(fleet_no="LTS005")
+    assert semi.kind == Trailer.Kind.SEMI
+    assert semi.interlink_set.number == "005" and semi.interlink_set.link == link
+
+
+def test_trailer_type_can_be_chosen_and_partner_changed_or_removed(dashboard_client):
+    from apps.fleet.models import InterlinkSet
+
+    semi = Trailer.objects.create(fleet_no="LTS007")
+    link = Trailer.objects.create(fleet_no="LTL007")
+    InterlinkSet.objects.create(number="007", semi=semi, link=link)
+    url = f"/dashboard/fleet/trailers/{semi.pk}/"
+    page = dashboard_client.get(url).context["form"]
+    assert page.fields["interlink_partner"].initial == link
+    dashboard_client.post(
+        url,
+        {
+            "fleet_no": "LTS007",
+            "registration": "",
+            "kind": "semi",
+            "interlink_partner": "",
+            "status": "active",
+        },
+    )
+    assert InterlinkSet.objects.count() == 0
+    tanker = dashboard_client.post(
+        "/dashboard/fleet/trailers/add/",
+        {"fleet_no": "XYZ1", "registration": "", "kind": "tanker", "status": "active"},
+    )
+    assert tanker.status_code == 302 and Trailer.objects.get(fleet_no="XYZ1").kind == "tanker"
+
+
+def test_interlink_partner_must_be_the_other_kind_with_same_number(dashboard_client):
+    other_semi = Trailer.objects.create(fleet_no="LTS008")
+    wrong_number = Trailer.objects.create(fleet_no="LTL009")
+    base = {"registration": "", "status": "active", "kind": ""}
+    r = dashboard_client.post(
+        "/dashboard/fleet/trailers/add/",
+        {**base, "fleet_no": "LTS010", "interlink_partner": other_semi.pk},
+    )
+    assert r.status_code == 200 and "other kind" in r.content.decode()
+    r = dashboard_client.post(
+        "/dashboard/fleet/trailers/add/",
+        {**base, "fleet_no": "LTS010", "interlink_partner": wrong_number.pk},
+    )
+    assert r.status_code == 200 and "same number" in r.content.decode()
+    assert not Trailer.objects.filter(fleet_no="LTS010").exists()
+
+
+def test_dashboard_is_branded_latitude_trucking(dashboard_client):
+    html = dashboard_client.get("/dashboard/").content.decode()
+    assert "Latitude Trucking" in html and "Office" not in html

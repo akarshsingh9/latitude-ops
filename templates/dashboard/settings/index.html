@@ -49,6 +49,7 @@
   </a>
 </div>
 
+{% if request.user.is_admin %}
 <h2 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">People &amp; access</h2>
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
   <a href="/admin/accounts/user/" class="card block">
@@ -64,4 +65,5 @@
     <p class="text-sm">Comes with the trip record</p>
   </div>
 </div>
+{% endif %}
 {% endblock %}

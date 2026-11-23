@@ -19,6 +19,22 @@ class User(AbstractUser):
     signature_specimen_set_at = models.DateTimeField(null=True, blank=True)
 
     @property
+    def is_admin(self):
+        """Admin-only areas (users, tablets, audit log): the Admin role, or a Django superuser."""
+        return self.role == Role.ADMIN or self.is_superuser
+
+    def save(self, *args, **kwargs):
+        # The Admin role is what opens the Django admin site (users, tablets, PIN resets).
+        # Moving someone off the Admin role takes that access away again.
+        if self.role == Role.ADMIN:
+            self.is_staff = self.is_superuser = True
+        elif self.pk:
+            was_admin = type(self).objects.filter(pk=self.pk, role=Role.ADMIN).exists()
+            if was_admin:
+                self.is_staff = self.is_superuser = False
+        super().save(*args, **kwargs)
+
+    @property
     def display_label(self):
         return f"{self.get_full_name() or self.username} · {self.get_role_display()}"
 

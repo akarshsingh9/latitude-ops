@@ -20,7 +20,9 @@ from ..forms import (
     BaseCostLineFormSet,
     CostLineForm,
     CustomerForm,
+    DocumentTypeForm,
     LoadingTerminalForm,
+    LossAllowanceForm,
     OffloadPointForm,
     ProductForm,
     RouteForm,
@@ -167,10 +169,11 @@ def route_new(request):
 @dashboard_login_required
 def trip_types(request):
     summary = []
-    for trip_type in TripType.objects.prefetch_related("type_documents"):
+    for trip_type in TripType.objects.prefetch_related("type_documents__document"):
         docs = list(trip_type.type_documents.all())
-        required = sum(1 for d in docs if d.required)
-        summary.append((trip_type, required, len(docs) - required))
+        required = [d.document.name for d in docs if d.required]
+        optional = [d.document.name for d in docs if not d.required]
+        summary.append((trip_type, required, optional))
     return render(request, "dashboard/settings/trip_types.html", {"summary": summary})
 
 
@@ -188,10 +191,8 @@ def trip_type_edit(request, pk=None):
 
 # ---- loss allowance and briefing documents -------------------------------------------------
 
-LossFormSet = modelformset_factory(Product, fields=["loss_allowance_pct"], extra=0)
-DocumentTypeFormSet = modelformset_factory(
-    DocumentType, fields=["name", "applies_to", "active", "sort_order"], extra=2
-)
+LossFormSet = modelformset_factory(Product, form=LossAllowanceForm, extra=0)
+DocumentTypeFormSet = modelformset_factory(DocumentType, form=DocumentTypeForm, extra=2)
 
 
 @dashboard_login_required

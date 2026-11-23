@@ -13,7 +13,7 @@ from apps.catalog.models import (
     TripType,
     TripTypeDocument,
 )
-from apps.fleet.models import Driver, Trailer, Truck
+from apps.fleet.models import DocumentType, Driver, InterlinkSet, Trailer, Truck
 from apps.fleet.normalise import normalise_phones, normalise_registration
 
 
@@ -56,9 +56,76 @@ class TruckForm(VehicleForm):
 
 
 class TrailerForm(VehicleForm):
+    kind = forms.ChoiceField(
+        label="Type",
+        required=False,
+        choices=[("", "Work out from fleet no (LTF / LTS / LTL)")] + Trailer.Kind.choices,
+    )
+    interlink_partner = forms.ModelChoiceField(
+        label="Interlink partner",
+        required=False,
+        queryset=Trailer.objects.none(),
+        help_text="For an interlink: pick the semi (LTS) for a link, or the link (LTL) for a semi.",
+    )
+
     class Meta:
         model = Trailer
-        fields = ["fleet_no", "registration", "status"]
+        fields = ["fleet_no", "registration", "kind", "interlink_partner", "status"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = self.instance.interlink_set if self.instance.pk else None
+        partner = None
+        if current:
+            partner = current.link if current.semi_id == self.instance.pk else current.semi
+        free = Trailer.objects.filter(
+            kind__in=[Trailer.Kind.SEMI, Trailer.Kind.LINK],
+            as_semi__isnull=True,
+            as_link__isnull=True,
+        )
+        if partner:
+            free = Trailer.objects.filter(pk__in=[partner.pk, *free.values_list("pk", flat=True)])
+        self.fields["interlink_partner"].queryset = free.exclude(pk=self.instance.pk)
+        self.fields["interlink_partner"].initial = partner
+        self.fields["kind"].initial = self.instance.kind if self.instance.pk else ""
+        self.style_widgets()
+
+    def clean(self):
+        cleaned = super().clean()
+        partner = cleaned.get("interlink_partner")
+        fleet_no = cleaned.get("fleet_no", "")
+        kind = cleaned.get("kind") or Trailer.kind_for(fleet_no)
+        cleaned["kind"] = kind
+        if partner:
+            if kind not in (Trailer.Kind.SEMI, Trailer.Kind.LINK):
+                self.add_error(
+                    "interlink_partner", "Only an interlink semi or link can have a partner."
+                )
+            elif partner.kind == kind:
+                self.add_error(
+                    "interlink_partner", "Pick a trailer of the other kind (semi with link)."
+                )
+            elif partner.fleet_no[3:] != fleet_no[3:]:
+                self.add_error(
+                    "interlink_partner",
+                    f"{fleet_no} pairs with the trailer that has the same number.",
+                )
+        return cleaned
+
+    def save(self, commit=True):
+        trailer = super().save(commit)
+        if commit:
+            self._save_partner(trailer, self.cleaned_data.get("interlink_partner"))
+        return trailer
+
+    def _save_partner(self, trailer, partner):
+        InterlinkSet.objects.filter(semi=trailer).delete()
+        InterlinkSet.objects.filter(link=trailer).delete()
+        if partner:
+            semi, link = (
+                (trailer, partner) if trailer.kind == Trailer.Kind.SEMI else (partner, trailer)
+            )
+            InterlinkSet.objects.create(number=semi.fleet_no[3:], semi=semi, link=link)
 
 
 class DriverForm(StyledModelForm):
@@ -224,3 +291,16 @@ class CsvUploadForm(StyledForm, forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.style_widgets()
+
+
+class LossAllowanceForm(StyledModelForm):
+    class Meta:
+        model = Product
+        fields = ["loss_allowance_pct"]
+
+
+class DocumentTypeForm(StyledModelForm):
+    class Meta:
+        model = DocumentType
+        fields = ["name", "applies_to", "sort_order", "active"]
+        labels = {"sort_order": "Sequence on checklist", "applies_to": "Checked for"}

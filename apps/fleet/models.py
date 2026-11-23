@@ -55,7 +55,8 @@ class Trailer(VehicleBase):
 
     def save(self, *args, **kwargs):
         self.fleet_no = self.fleet_no.strip().upper()
-        self.kind = self.kind_for(self.fleet_no)
+        if self.kind == self.Kind.OTHER:  # not chosen: work it out from LTF / LTS / LTL
+            self.kind = self.kind_for(self.fleet_no)
         super().save(*args, **kwargs)
 
     @classmethod

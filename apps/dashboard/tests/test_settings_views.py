@@ -264,3 +264,28 @@ def test_to_confirm_actions_need_post_and_a_known_list(dashboard_client, tablet)
     base = "/dashboard/settings/to-confirm"
     assert dashboard_client.get(f"{base}/offload-points/{point.pk}/confirm/").status_code == 405
     assert dashboard_client.post(f"{base}/widgets/{point.pk}/confirm/").status_code == 404
+
+
+def test_trip_types_page_names_the_documents(dashboard_client):
+    html = dashboard_client.get("/dashboard/settings/trip-types/").content.decode()
+    assert "Required documents" in html and "Optional documents" in html
+    assert "Customs exit note" in html and "Parking receipt" in html
+
+
+def test_briefing_document_fields_are_styled_and_labelled(dashboard_client):
+    html = dashboard_client.get("/dashboard/settings/briefing-documents/").content.decode()
+    assert 'class="input"' in html and "Sequence" in html and "Checked for" in html
+
+
+def test_users_tablets_and_audit_log_cards_are_admin_only(client, make_user):
+    from apps.accounts.models import Role
+
+    cards = ("Users &amp; roles", "Tablets", "Audit log", "People &amp; access")
+    for username, role in (("op", Role.OPS_OFFICER), ("mgr", Role.OPS_MANAGER), ("nobody", "")):
+        client.force_login(make_user(username, role, pin=None, specimen=False))
+        html = client.get("/dashboard/settings/").content.decode()
+        assert not any(card in html for card in cards), username
+        assert "Routes &amp; cost templates" in html  # the rest of Settings is still open
+    client.force_login(make_user("boss", Role.ADMIN, pin=None, specimen=False))
+    html = client.get("/dashboard/settings/").content.decode()
+    assert all(card in html for card in cards)

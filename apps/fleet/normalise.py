@@ -58,8 +58,10 @@ def normalise_phones(raw):
         phones.append(value)
         if issue:
             issues.append(issue)
-        elif value != _PHONE_NOISE.sub("", part):
-            fixes.append(f"{_PHONE_NOISE.sub('', part)} → {value}")
+        else:
+            before = _PHONE_NOISE.sub("", part)
+            if value.lstrip("+") != before.lstrip("+"):  # adding a leading + is not worth reporting
+                fixes.append(f"{before} → {value}")
     return phones, issues, fixes
 
 
