@@ -10,12 +10,12 @@
     <a href="{% url 'start-trip' %}" class="btn bg-blue-800 px-6 text-lg">+ New trip</a>
   </div>
 </div>
-<div class="mb-4 grid grid-cols-4 gap-4">
+<div class="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
   {% for label, count in tiles %}
   <div class="card"><div class="text-slate-600">{{ label }}</div><div class="text-4xl font-semibold">{{ count }}</div></div>
   {% endfor %}
 </div>
-<div class="card overflow-hidden p-0">
+<div class="card overflow-x-auto p-0">
   <table class="w-full">
     <thead class="bg-slate-50"><tr>
       <th class="th">Fleet</th><th class="th">Manifest</th><th class="th">Driver</th>

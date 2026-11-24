@@ -1,5 +1,5 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60" x-data="{ pin: '' }">
-  <form class="w-[520px] rounded-2xl bg-white p-6 shadow-xl"
+  <form class="w-[520px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl"
         hx-post="{{ request.path }}" hx-target="#modal" hx-swap="innerHTML">
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-2xl font-semibold">Sign as {{ step.display }}</h2>

@@ -1,5 +1,5 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
-  <form class="w-[560px] rounded-2xl bg-white p-6 shadow-xl" hx-post="{% url 'briefing-unlock' trip.pk %}">
+  <form class="w-[560px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl" hx-post="{% url 'briefing-unlock' trip.pk %}">
     <h2 class="mb-3 text-2xl font-semibold">Edit signed briefing?</h2>
     <p class="mb-4 text-lg">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}. Once you change anything, the signatures are cancelled and the officer and driver sign again.</p>
     <div class="flex justify-end gap-3">

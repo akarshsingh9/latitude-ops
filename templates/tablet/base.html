@@ -1,6 +1,6 @@
 {% extends "_base.html" %}
 {% load static %}
-{% block viewport %}width=1280, initial-scale=1{% endblock %}
+{% block viewport %}width=device-width, initial-scale=1{% endblock %}
 {% block head %}<script src="{% static 'vendor/signature_pad.min.js' %}"></script>
 <script>
   // A choice made in the picker pop-up goes back into the form field and closes the pop-up.
@@ -13,16 +13,16 @@
     document.getElementById("modal").innerHTML = "";
   }
 </script>{% endblock %}
-{% block body_class %}h-[800px] w-[1280px] overflow-hidden{% endblock %}
+{% block body_class %}min-h-screen{% endblock %}
 {% block body %}
-<header class="flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
+<header class="sticky top-0 z-30 flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
   <span class="flex items-center gap-4">
     <a href="{% url 'tablet-home' %}" class="text-lg font-semibold">Latitude Ops</a>
     {% block header_extra %}{% endblock %}
   </span>
   {% if request.tablet %}<span>{{ request.tablet.display_name }}</span>{% endif %}
 </header>
-<main class="h-[calc(800px-3.5rem)] overflow-y-auto {% block main_class %}p-6{% endblock %}">
+<main class="{% block main_class %}p-6{% endblock %}">
   {% block content %}{% endblock %}
 </main>
 <div id="modal"></div>

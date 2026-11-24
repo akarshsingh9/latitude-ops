@@ -8,13 +8,13 @@
       {% endif %}
     </div>
   </div>
-  <div class="grid grid-cols-5 gap-4">
-    <div class="card col-span-3">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+    <div class="card lg:col-span-3">
       <h2 class="text-xl font-semibold">Vehicle · {{ trip.truck.fleet_no }}</h2>
       <p class="mb-2 text-slate-600">Horse {{ trip.truck.registration|default:"—" }} · trailer {{ trip.trailer_display }}</p>
       {% for item in truck_items %}{% include "tablet/_briefing_row.html" %}{% endfor %}
     </div>
-    <div class="card col-span-2 self-start">
+    <div class="card self-start lg:col-span-2">
       <h2 class="mb-2 text-xl font-semibold">Driver · {{ trip.driver.name }}</h2>
       {% for item in driver_items %}{% include "tablet/_briefing_row.html" %}{% endfor %}
       <form class="mt-3 grid grid-cols-2 gap-3" hx-post="{% url 'briefing-details' trip.pk %}" hx-trigger="change"

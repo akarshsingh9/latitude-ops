@@ -1,5 +1,5 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
-  <form class="w-[560px] rounded-2xl bg-white p-6 shadow-xl"
+  <form class="w-[560px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl"
         hx-post="{% url 'briefing-override' trip.pk item.doc %}" hx-target="#briefing" hx-swap="outerHTML">
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-2xl font-semibold">Override: {{ item.name }}</h2>

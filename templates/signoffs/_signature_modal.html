@@ -1,5 +1,5 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
-  <form class="w-[820px] rounded-2xl bg-white p-6 shadow-xl" id="signature-form"
+  <form class="w-[820px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl" id="signature-form"
         hx-post="{{ request.path }}" hx-target="#modal" hx-swap="innerHTML">
     <div class="mb-3 flex items-center justify-between">
       <h2 class="text-2xl font-semibold">{{ name }} signs as {{ step.display }}</h2>
@@ -7,7 +7,7 @@
     </div>
     <div class="mb-3 rounded-lg bg-slate-100 p-3 font-medium">{{ summary }}</div>
     {% if error %}<p role="alert" class="mb-3 font-medium text-red-700">{{ error }}</p>{% endif %}
-    <canvas id="signature-canvas" width="772" height="300" class="w-full rounded-lg border border-slate-300 bg-white" style="touch-action:none"></canvas>
+    <canvas id="signature-canvas" class="w-full rounded-lg border border-slate-300 bg-white" style="touch-action:none; height:300px"></canvas>
     <div class="mt-4 flex gap-3">
       <button type="button" id="signature-clear" class="btn btn-secondary h-14 px-6 text-lg">Clear</button>
       <button type="button" class="btn btn-secondary h-14 px-6 text-lg" onclick="document.getElementById('modal').innerHTML=''">Cancel</button>
@@ -16,7 +16,11 @@
   </form>
   <script>
     (function () {
-      var pad = new SignaturePad(document.getElementById("signature-canvas"));
+      var canvas = document.getElementById("signature-canvas");
+      // Match the drawing area to the size it is shown at (it differs in portrait), or strokes land off the pen.
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      var pad = new SignaturePad(canvas);
       document.getElementById("signature-clear").addEventListener("click", function () { pad.clear(); });
       document.getElementById("signature-form").addEventListener("htmx:configRequest", function (event) {
         event.detail.parameters["signature"] = pad.isEmpty() ? "" : pad.toDataURL("image/png");
