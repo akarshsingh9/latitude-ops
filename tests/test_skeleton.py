@@ -31,7 +31,7 @@ def test_pdf_test_renders_pdf_for_staff(client):
 @pytest.mark.django_db
 def test_tablet_home_loads_assets_and_csrf_header(tablet_client):
     html = tablet_client.get("/").content.decode()
-    assert "css/app.css" in html
+    assert "css/app.css?v=" in html  # versioned, so a tablet never keeps a stale stylesheet
     assert "vendor/htmx.min.js" in html
     assert "vendor/alpine.min.js" in html
     assert "X-CSRFToken" in html

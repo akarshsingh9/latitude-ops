@@ -85,8 +85,8 @@ def test_interlink_set_is_offered_whole_and_halves_are_not(tablet_client, form_d
     semi = Trailer.objects.create(fleet_no="LTS010", registration="CAM1ZM")
     link = Trailer.objects.create(fleet_no="LTL010", registration="CAM2ZM")
     interlink = InterlinkSet.objects.create(number="010", semi=semi, link=link)
-    page = tablet_client.get(reverse("start-trip")).content.decode()
-    assert f"set:{interlink.pk}" in page
+    page = tablet_client.get(reverse("pick", args=["trailer_choice"])).content.decode()
+    assert f'data-value="set:{interlink.pk}"' in page
     assert f"trailer:{semi.pk}" not in page and f"trailer:{link.pk}" not in page
     tablet_client.post(
         reverse("start-trip"), {**form_data, "trailer_choice": f"set:{interlink.pk}"}
@@ -187,3 +187,51 @@ def test_merging_a_provisional_entry_moves_its_trips(make_trip):
     trip.refresh_from_db()
     assert trip.offload_point == target
     assert Briefing.objects.filter(trip=trip).exists()
+
+
+def test_start_trip_page_does_not_carry_the_lists(tablet_client, form_data):
+    """The lists load when a picker is tapped, so the page stays small however long they are."""
+    for i in range(150):
+        Truck.objects.create(fleet_no=f"LT9{i:03}", registration="CAM1111ZM")
+    page = tablet_client.get(reverse("start-trip")).content.decode()
+    assert "LT9001" not in page and len(page) < 60_000
+
+
+def test_picker_lists_search_and_mark_the_current_choice(tablet_client, form_data):
+    url = reverse("pick", args=["driver"])
+    Driver.objects.create(name="Chanda Harrington")
+    page = tablet_client.get(url, {"driver": form_data["driver"]}).content.decode()
+    assert "Morrice Chilunga" in page and "Chanda Harrington" in page
+    assert 'type="search"' in page and "✓" in page  # the current driver is ticked
+    # typing in the search box swaps only the list
+    found = tablet_client.get(url, {"q": "chan"}, HTTP_HX_TARGET="pick-results").content.decode()
+    assert "Chanda Harrington" in found and "Morrice" not in found and "<input" not in found
+    none = tablet_client.get(url, {"q": "zzz"}, HTTP_HX_TARGET="pick-results").content.decode()
+    assert "No matches" in none
+
+
+def test_offload_point_list_is_grouped_and_every_picker_exists(tablet_client, form_data):
+    OffloadPoint.objects.create(name="TAZAMA depot Ndola", kind="tazama_depot")
+    page = tablet_client.get(reverse("pick", args=["offload_point"])).content.decode()
+    assert "TAZAMA depot" in page and "Private depot" in page
+    for field in (
+        "truck",
+        "trailer_choice",
+        "driver",
+        "route",
+        "loading_terminal",
+        "customer",
+        "product",
+    ):
+        assert tablet_client.get(reverse("pick", args=[field])).status_code == 200
+    assert tablet_client.get(reverse("pick", args=["litres_ordered"])).status_code == 404
+
+
+def test_picker_needs_a_tablet(client):
+    assert client.get(reverse("pick", args=["driver"])).status_code == 302
+
+
+def test_closed_picker_shows_the_current_choice_when_editing(tablet_client, make_trip):
+    trip = make_trip()
+    page = tablet_client.get(reverse("edit-trip", args=[trip.pk])).content.decode()
+    assert trip.driver.name in page and str(trip.truck) in page and trip.trailer_display in page

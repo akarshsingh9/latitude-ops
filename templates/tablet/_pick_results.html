@@ -1,0 +1,11 @@
+{% for group, items in groups %}
+  {% if group %}<div class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ group }}</div>{% endif %}
+  {% for pk, text in items %}
+  <button type="button" data-field="{{ field }}" data-value="{{ pk }}" data-label="{{ text }}" onclick="pickChoice(this)"
+          class="flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-left text-lg active:bg-slate-100 {% if selected == pk|stringformat:'s' %}bg-blue-50 font-semibold{% endif %}">
+    <span>{{ text }}</span>{% if selected == pk|stringformat:"s" %}<span class="text-blue-800">✓</span>{% endif %}
+  </button>
+  {% endfor %}
+{% empty %}
+  <div class="px-3 py-8 text-center text-slate-500">No matches</div>
+{% endfor %}

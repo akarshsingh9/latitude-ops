@@ -1,7 +1,18 @@
 {% extends "_base.html" %}
 {% load static %}
 {% block viewport %}width=1280, initial-scale=1{% endblock %}
-{% block head %}<script src="{% static 'vendor/signature_pad.min.js' %}"></script>{% endblock %}
+{% block head %}<script src="{% static 'vendor/signature_pad.min.js' %}"></script>
+<script>
+  // A choice made in the picker pop-up goes back into the form field and closes the pop-up.
+  function pickChoice(button) {
+    var box = document.getElementById("pick-" + button.dataset.field);
+    box.querySelector("input[type=hidden]").value = button.dataset.value;
+    var label = box.querySelector(".pick-label");
+    label.textContent = button.dataset.label;
+    label.classList.remove("text-slate-500");
+    document.getElementById("modal").innerHTML = "";
+  }
+</script>{% endblock %}
 {% block body_class %}h-[800px] w-[1280px] overflow-hidden{% endblock %}
 {% block body %}
 <header class="flex h-14 items-center justify-between bg-slate-800 px-6 text-white">

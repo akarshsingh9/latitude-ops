@@ -1,4 +1,5 @@
 from django import forms
+from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -6,10 +7,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.decorators import tablet_required
 from apps.catalog import services
-from apps.catalog.models import Customer, LoadingTerminal, OffloadPoint, Product
-from apps.fleet.models import Truck
+from apps.catalog.models import Customer, LoadingTerminal, OffloadPoint, Product, Route
+from apps.fleet.models import Driver, InterlinkSet, Status, Trailer, Truck
 
-from .forms import TripForm, trucks
+from .forms import TripForm, trailer_choices, trucks
 from .manifest import ManifestError, parse_manifest
 from .models import Trip
 
@@ -57,26 +58,52 @@ def picker_options(field):
     return [("", [(e.pk, e.name) for e in entries])]
 
 
-def picker(field, label, groups, selected="", add_text=""):
-    """Context for tablet/_picker.html: a search-and-tap list instead of a native dropdown."""
+FIELD_LABELS = {
+    "trailer_choice": "Trailer or interlink set",
+    "driver": "Driver",
+    "route": "Route",
+    **{field: label for field, (_, label, _) in PICKERS.items()},
+}
+SIMPLE_MODELS = {"driver": Driver, "route": Route, **{f: m for f, (m, _, _) in PICKERS.items()}}
+
+
+def options_for(field):
+    """[(group, [(value, text), ...])] behind any picker on the Start a trip form."""
+    if field in PICKERS:
+        return picker_options(field)
+    if field == "trailer_choice":
+        return [("", trailer_choices())]
+    if field == "driver":
+        return [("", [(d.pk, d.name) for d in Driver.objects.filter(status=Status.ACTIVE)])]
+    if field == "route":
+        return [("", [(r.pk, r.name) for r in Route.objects.filter(active=True)])]
+    raise Http404
+
+
+def selected_label(field, value):
+    """What to show on the closed picker: one lookup, not the whole list."""
+    value = str(value or "")
+    if not value:
+        return ""
+    try:
+        if field == "trailer_choice":
+            kind, _, pk = value.partition(":")
+            return str((Trailer if kind == "trailer" else InterlinkSet).objects.get(pk=int(pk)))
+        return str(SIMPLE_MODELS[field].objects.get(pk=int(value)))
+    except ValueError, KeyError, ObjectDoesNotExist:
+        return ""
+
+
+def picker(field, selected=""):
+    """Context for tablet/_picker.html: the closed picker. Its list loads when it is tapped."""
     selected = str(selected or "")
-    shown = next(
-        (str(text) for _, items in groups for pk, text in items if str(pk) == selected), ""
-    )
     return {
         "field": field,
-        "label": label,
-        "add_text": add_text,
-        "groups": groups,
+        "label": FIELD_LABELS[field],
+        "add_text": PICKERS[field][2] if field in PICKERS else "",
         "selected": selected,
-        "selected_label": shown,
+        "selected_label": selected_label(field, selected),
     }
-
-
-def picker_context(field, selected=""):
-    """A "Not listed? Add ..." picker: truck, terminal, customer, offload point or product."""
-    _, label, add_text = PICKERS[field]
-    return picker(field, label, picker_options(field), selected, add_text)
 
 
 def find_trips(q):
@@ -114,28 +141,37 @@ def home(request):
 
 def _form_context(form, trip=None):
     context = {"form": form, "trip": trip}
-    for field in PICKERS:
-        context[f"pick_{field}"] = picker_context(field, form[field].value())
-    fields = form.fields
-    context["pick_trailer_choice"] = picker(
-        "trailer_choice",
-        "Trailer or interlink set",
-        [("", list(fields["trailer_choice"].choices))],
-        form["trailer_choice"].value(),
-    )
-    context["pick_driver"] = picker(
-        "driver",
-        "Driver",
-        [("", [(d.pk, d.name) for d in fields["driver"].queryset])],
-        form["driver"].value(),
-    )
-    context["pick_route"] = picker(
-        "route",
-        "Route",
-        [("", [(r.pk, r.name) for r in fields["route"].queryset])],
-        form["route"].value(),
-    )
+    for field in FIELD_LABELS:
+        context[f"pick_{field}"] = picker(field, form[field].value())
     return context
+
+
+@tablet_required
+def pick(request, field):
+    """The pop-up list behind a picker, filtered by what was typed. Nothing here is saved."""
+    if field not in FIELD_LABELS:
+        raise Http404
+    needle = request.GET.get("q", "").strip().casefold()
+    groups = []
+    for group, items in options_for(field):
+        shown = [(pk, text) for pk, text in items if needle in str(text).casefold()]
+        if shown:
+            groups.append((group, shown))
+    context = {
+        "field": field,
+        "label": FIELD_LABELS[field],
+        "groups": groups,
+        "q": request.GET.get("q", ""),
+        # The open modal sends the current choice as "selected"; the form button sends the field.
+        "selected": request.GET.get("selected", request.GET.get(field, "")),
+    }
+    # Typing in the search box only swaps the list, not the whole pop-up.
+    template = (
+        "tablet/_pick_results.html"
+        if request.headers.get("HX-Target") == "pick-results"
+        else "tablet/_pick_modal.html"
+    )
+    return render(request, template, context)
 
 
 @tablet_required
@@ -210,7 +246,7 @@ def add_entry(request, field):
                 fields["kind"] = data["kind"]
         entry, _ = services.add_provisional(model, request.tablet, **fields)
         # Swap just the picker (other fields keep what was typed) and close the modal.
-        response = render(request, "tablet/_picker.html", {"p": picker_context(field, entry.pk)})
+        response = render(request, "tablet/_picker.html", {"p": picker(field, entry.pk)})
         response.write('<div id="modal" hx-swap-oob="innerHTML"></div>')
         return response
     response = render(
