@@ -41,6 +41,7 @@ def _context(trip, briefing):
         "overrides_needed": len(expired_ids) - counts[Status.PENDING] - counts[Status.APPROVED],
         "signoffs": signoffs,
         "next_step": next_step,
+        "waiting_for_manager": next_step is None and bool(briefing.unapproved_expired()),
         "blocked": briefing.signing_blocked(next_step.name) if next_step else "",
     }
 

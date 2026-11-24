@@ -4,11 +4,10 @@
   <td class="td whitespace-nowrap font-semibold">{{ trip.manifest_no }}</td>
   <td class="td">{{ trip.driver.name }}</td>
   <td class="td hidden lg:table-cell">{{ trip.route.name }}</td>
-  <td class="td"><span class="pill whitespace-nowrap {% if trip.stage == 'briefing' %}ring-1 ring-slate-300 bg-white{% else %}bg-blue-50 text-blue-800{% endif %}">{{ trip.get_stage_display }}</span></td>
-  <td class="td hidden text-slate-700 lg:table-cell">{{ trip.next_action|default:"—" }}</td>
+  <td class="td"><span class="pill whitespace-nowrap {% if trip.stage == 'briefing' %}ring-1 ring-slate-300 bg-white{% else %}bg-blue-50 text-blue-800{% endif %}">{{ trip.get_stage_display }}</span>{% if trip.sent_back %}<span class="pill pill-warn ml-1 whitespace-nowrap">Sent back</span>{% endif %}</td>
+  <td class="td hidden text-slate-700 lg:table-cell">{% if trip.sent_back %}<span class="font-medium text-amber-800">Sent back by {{ trip.sent_back.0.get_full_name|default:trip.sent_back.0.username }}:</span> {{ trip.sent_back.1 }}{% else %}{{ trip.next_action|default:"—" }}{% endif %}</td>
   <td class="td whitespace-nowrap text-right">
-    {% if trip.is_signed %}<button type="button" class="btn btn-secondary mr-2 px-4" data-url="{% url 'briefing-unlock' trip.pk %}" data-label="{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}" onclick="askEdit(this)">Edit signed<span class="hidden lg:inline">&nbsp;form</span></button>{% endif %}
-    <a href="{% url 'briefing' trip.pk %}" class="btn btn-secondary">Open</a>
+    <a href="{{ trip.edit_url }}" class="btn btn-secondary">Edit</a>
   </td>
 </tr>
 {% empty %}

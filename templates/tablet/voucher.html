@@ -1,0 +1,16 @@
+{% extends "tablet/trip_base.html" %}
+{% block trip_content %}
+{# Own element: the sign-off pop-up fires signoff-done, which reloads the whole voucher. #}
+<div hx-get="{% url 'petty-cash-body' trip.pk %}" hx-trigger="signoff-done from:body"
+     hx-target="#voucher" hx-swap="outerHTML"></div>
+{# One queue for every edit: on a slow connection answers can arrive late, and the last one must be the newest. #}
+<div hx-sync="this:queue all">
+{% include "tablet/_voucher_body.html" %}
+</div>
+<script>
+  // A refused change (409) still carries the message to show.
+  document.body.addEventListener("htmx:beforeSwap", function (event) {
+    if (event.detail.xhr.status === 409) { event.detail.shouldSwap = true; event.detail.isError = false; }
+  });
+</script>
+{% endblock %}
