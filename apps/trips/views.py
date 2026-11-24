@@ -1,8 +1,9 @@
 from django import forms
 from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.decorators import tablet_required
@@ -118,26 +119,47 @@ def find_trips(q):
     return trips
 
 
+def edit_url(trip, voucher):
+    """Where Edit opens: the first form that still needs someone, in the order of the workflow."""
+    if trip.stage == Trip.Stage.BRIEFING or trip.briefing.unapproved_expired():
+        return reverse(
+            "briefing", args=[trip.pk]
+        )  # unsigned, or waiting for the manager's override
+    if trip.stage == Trip.Stage.PAY_OUT:
+        return reverse("pay-out", args=[trip.pk])  # petty cash approved: pay it out
+    if trip.stage in (Trip.Stage.ON_TRIP, Trip.Stage.CLOSED):
+        return reverse("documents", args=[trip.pk])  # back from the road: documents returned
+    return reverse("petty-cash", args=[trip.pk])  # draft, waiting for approval, or paid
+
+
 @tablet_required
 def home(request):
     q = request.GET.get("q", "")
-    trips = list(find_trips(q).select_related("briefing"))
+    trips = list(find_trips(q).select_related("briefing", "voucher__sent_back_by"))
     for trip in trips:
+        voucher = getattr(trip, "voucher", None)
+        # The manager sent the voucher back and it hasn't been prepared again yet
         briefing = trip.briefing
+        trip.sent_back = None  # (manager, note): sent back and not yet approved again
+        if voucher and voucher.sent_back_reason:
+            trip.sent_back = (voucher.sent_back_by, voucher.sent_back_reason)
+        else:
+            trip.sent_back = briefing.sent_back()
+        trip.edit_url = edit_url(trip, voucher)
         # Unlocked for editing but still fully signed means nothing was changed (any change
         # cancels the signatures), so coming back to All trips locks it again.
         if briefing.unlocked and briefing.is_signed:
             briefing.lock()
         trip.is_signed = briefing.is_signed  # fully signed: offer "Edit signed form"
+    stage_counts = dict(Trip.objects.values_list("stage").annotate(n=Count("pk")))
     context = {
         "trips": trips,
         "q": q,
-        # Later stages fill these in as their forms exist.
         "tiles": [
-            ("Waiting for approval", 0),
-            ("Ready to pay out", 0),
-            ("On the road", 0),
-            ("Back · forms to finish", 0),
+            ("Waiting for approval", stage_counts.get(Trip.Stage.APPROVAL, 0)),
+            ("Ready to pay out", stage_counts.get(Trip.Stage.PAY_OUT, 0)),
+            ("On the road", stage_counts.get(Trip.Stage.ON_TRIP, 0)),
+            ("Closed", stage_counts.get(Trip.Stage.CLOSED, 0)),
         ],
     }
     template = "tablet/_trip_rows.html" if request.headers.get("HX-Request") else "tablet/home.html"

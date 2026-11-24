@@ -1,0 +1,28 @@
+{# A signature_pad canvas. Put it inside the <form> that posts the signature; a [data-signature-clear] button inside that form clears it (it may come before or after this). #}
+<canvas id="signature-canvas" class="block w-full rounded-lg bg-white" style="touch-action:none; height:300px"></canvas>
+<script>
+  (function () {
+    var canvas = document.getElementById("signature-canvas");
+    var form = canvas.closest("form");
+    var pad = new SignaturePad(canvas);
+    // Keep the drawing area the size it is shown at, or strokes land off the pen. The size can
+    // change after this script runs (scrollbar, rotating the tablet), so watch it; drawn strokes stay.
+    function fit() {
+      if (!canvas.offsetWidth) { return; }
+      var strokes = pad.toData();
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      pad.clear();
+      pad.fromData(strokes);
+    }
+    fit();
+    if (window.ResizeObserver) { new ResizeObserver(fit).observe(canvas); }
+    else { window.addEventListener("resize", fit); }
+    form.addEventListener("click", function (event) {
+      if (event.target.closest("[data-signature-clear]")) { pad.clear(); }
+    });
+    form.addEventListener("htmx:configRequest", function (event) {
+      event.detail.parameters["signature"] = pad.isEmpty() ? "" : pad.toDataURL("image/png");
+    });
+  })();
+</script>

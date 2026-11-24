@@ -1,0 +1,11 @@
+{% extends "tablet/trip_base.html" %}
+{% block trip_content %}
+{# After the sign-off the whole page is reloaded once, to show the trip closed. #}
+<div hx-get="{% url 'documents-body' trip.pk %}" hx-trigger="signoff-done from:body"
+     hx-target="#documents" hx-swap="outerHTML"></div>
+{% include "tablet/_docsreturn_body.html" %}
+<script>
+  // A tick the server refused (for example a trip that just closed): reload so the page tells the truth.
+  document.body.addEventListener("htmx:responseError", function () { window.location.reload(); });
+</script>
+{% endblock %}

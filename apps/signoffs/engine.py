@@ -38,7 +38,7 @@ def active_signoffs(form):
 
 
 def next_step(form):
-    done = set(active_signoffs(form).values_list("step", flat=True))
+    done = set(active_signoffs(form).values_list("step", flat=True)) | set(form.skipped_steps())
     return next((s for s in get_flow(form.FORM_TYPE).steps if s.name not in done), None)
 
 
@@ -163,10 +163,13 @@ def _check_driver_signature(name, png):
 
 def _check_order(form, flow, step, signer_user):
     done = {s.step: s for s in active_signoffs(form)}
+    skipped = set(form.skipped_steps())
     if step.name in done:
         raise SignOffRefused(f"The {step.display} has already signed.")
+    if step.name in skipped:
+        raise SignOffRefused(f"The {step.display} doesn't sign this form.")
     for earlier in flow.steps[: flow.index(step.name)]:
-        if earlier.name not in done:
+        if earlier.name not in done and earlier.name not in skipped:
             raise SignOffRefused(f"The {earlier.display} must sign first.")
     if step.not_same_signer_as:
         earlier = done.get(step.not_same_signer_as)
@@ -176,3 +179,20 @@ def _check_order(form, flow, step, signer_user):
 
 def _json_safe(content):
     return json.loads(canonical_json(content))
+
+
+def cancel_signoffs(form, reason):
+    """Cancel every active sign-off on the form and start a new version (e.g. the manager sends a
+    voucher back). Adds cancellation rows only: no sign-off is updated or deleted."""
+    with transaction.atomic():
+        locked = type(form).objects.select_for_update().get(pk=form.pk)
+        signed = list(active_signoffs(locked))
+        if not signed:
+            return
+        new_version = locked.version + 1
+        SignOffCancellation.objects.bulk_create(
+            SignOffCancellation(signoff=so, reason=reason[:200], new_version=new_version)
+            for so in signed
+        )
+        type(form).objects.filter(pk=form.pk).update(version=new_version)
+        form.version = new_version

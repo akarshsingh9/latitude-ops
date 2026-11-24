@@ -18,7 +18,6 @@ INSTALLED_APPS = [
     "apps.trips",
     "apps.briefing",
     "apps.pettycash",
-    "apps.debrief",
     "apps.shortage",
     "apps.docsreturn",
     "apps.signoffs",

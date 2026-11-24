@@ -62,6 +62,7 @@ register_flow(
         Step("paid_driver", DRIVER, SIGNATURE, label="driver"),
         Step("paid_officer", OPS_OFFICER, PIN, label="paying officer"),
     ],
+    model_label="pettycash.Voucher",
 )
 register_flow(
     "briefing",
@@ -70,4 +71,19 @@ register_flow(
         Step("driver", DRIVER, SIGNATURE, label="driver"),
     ],
     model_label="briefing.Briefing",
+)
+register_flow(
+    "shortage",
+    [
+        Step("driver", DRIVER, SIGNATURE, label="driver"),
+        Step("authorised", OPS_MANAGER, PIN, label="ops manager"),
+    ],
+    model_label="shortage.Shortage",
+)
+register_flow(
+    "docsreturn",
+    [
+        Step("officer", OPS_OFFICER, PIN, label="ops officer"),
+    ],
+    model_label="docsreturn.DocsReturn",
 )

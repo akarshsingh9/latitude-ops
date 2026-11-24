@@ -15,6 +15,10 @@ class Trip(models.Model):
     class Stage(models.TextChoices):
         BRIEFING = "briefing", "Briefing draft"
         PETTY_CASH = "petty_cash", "Petty cash"
+        APPROVAL = "approval", "Waiting approval"
+        PAY_OUT = "pay_out", "Ready to pay out"
+        ON_TRIP = "on_trip", "On the road"
+        CLOSED = "closed", "Closed"
 
     manifest_no = models.CharField(max_length=20, unique=True)
     trip_type = models.ForeignKey(TripType, on_delete=models.PROTECT, related_name="+")
@@ -67,4 +71,8 @@ class Trip(models.Model):
         return {
             self.Stage.BRIEFING: "Finish briefing",
             self.Stage.PETTY_CASH: "Petty cash",
+            self.Stage.APPROVAL: "Waiting for manager",
+            self.Stage.PAY_OUT: "Pay out",
+            self.Stage.ON_TRIP: "On the road",
+            self.Stage.CLOSED: "Closed",
         }.get(self.stage, "")

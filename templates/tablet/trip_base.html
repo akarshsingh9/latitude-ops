@@ -19,11 +19,22 @@
       <div class="mb-1 mt-4 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">Departure</div>
       <a href="{% url 'briefing' trip.pk %}" class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 {% if active == 'briefing' %}bg-blue-50 font-semibold ring-blue-300{% else %}ring-slate-300 lg:ring-0{% endif %}">
         Briefing <span class="pill">{% if trip.stage == 'briefing' %}Draft{% else %}✓ Signed{% endif %}</span></a>
-      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Petty cash <span class="pill">{% if trip.stage == 'petty_cash' %}Next{% else %}Later{% endif %}</span></div>
+      {% if trip.stage == 'briefing' %}
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Petty cash <span class="pill">Later</span></div>
+      {% else %}
+      <a href="{% url 'petty-cash' trip.pk %}" class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 {% if active == 'petty_cash' %}bg-blue-50 font-semibold ring-blue-300{% else %}ring-slate-300 lg:ring-0{% endif %}">
+        Petty cash <span class="pill">{% if trip.stage == 'petty_cash' %}Draft{% elif trip.stage == 'approval' %}Waiting{% elif trip.stage == 'pay_out' %}Approved{% else %}✓ Paid{% endif %}</span></a>
+      {% endif %}
       <div class="mb-1 mt-4 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">Return</div>
-      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Debrief <span class="pill">After return</span></div>
-      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Shortage <span class="pill">If needed</span></div>
-      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Documents returned <span class="pill">After return</span></div>
+      {% if trip.stage == 'on_trip' or trip.stage == 'closed' %}
+      <a href="{% url 'shortage' trip.pk %}" class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 {% if active == 'shortage' %}bg-blue-50 font-semibold ring-blue-300{% else %}ring-slate-300 lg:ring-0{% endif %}">
+        Shortage <span class="pill">{% if trip.shortage %}{{ trip.shortage.status }}{% else %}If needed{% endif %}</span></a>
+      <a href="{% url 'documents' trip.pk %}" class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 {% if active == 'documents' %}bg-blue-50 font-semibold ring-blue-300{% else %}ring-slate-300 lg:ring-0{% endif %}">
+        Documents returned <span class="pill">{% if trip.docsreturn.is_signed %}✓ Closed{% elif trip.docsreturn %}{% with c=trip.docsreturn.received_count %}{{ c.0 }} of {{ c.1 }}{% endwith %}{% else %}Next{% endif %}</span></a>
+      {% else %}
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 text-slate-500 ring-slate-300 lg:ring-0">Shortage <span class="pill">After pay out</span></div>
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 text-slate-500 ring-slate-300 lg:ring-0">Documents returned <span class="pill">After pay out</span></div>
+      {% endif %}
     </div>
   </nav>
   <section class="min-w-0 flex-1 bg-slate-100 p-4 lg:p-6">{% block trip_content %}{% endblock %}</section>

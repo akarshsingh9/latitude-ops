@@ -1,0 +1,52 @@
+<div id="documents"
+     x-data="{ n: {{ in_count }}, total: {{ total }},
+               recount() { this.n = this.$root.querySelectorAll('[data-doc]:checked').length } }"
+     @change="recount()">
+  {% if blocked %}
+  {# A shortage is with the manager: pick up the decision in the footer only, so ticks are never redrawn. #}
+  <div hx-get="{% url 'documents-body' trip.pk %}" hx-trigger="every 8s" hx-target="#documents-footer"
+       hx-select="#documents-footer" hx-swap="outerHTML" hx-sync="this:drop"></div>
+  {% endif %}
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-semibold">Documents returned</h1>
+    {% if locked %}<span class="pill bg-blue-50 text-base text-blue-800">Trip closed</span>
+    {% else %}<span class="pill bg-blue-50 text-base text-blue-800" x-text="n + ' of ' + total + ' received'">{{ in_count }} of {{ total }} received</span>{% endif %}
+  </div>
+
+  <div class="card">
+    <table class="w-full">
+      <thead><tr><th class="th">Document</th><th class="th w-24 text-right">Received</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr class="border-t border-slate-100">
+          <td class="td">{{ item.name }}</td>
+          <td class="td text-right">
+            <input type="checkbox" data-doc class="h-8 w-8" aria-label="{{ item.name }} received"
+                   {% if item.received %}checked{% endif %}
+                   {% if locked %}disabled{% else %}
+                   name="received" value="1" hx-post="{% url 'documents-tick' trip.pk %}" hx-vals='{"doc": {{ item.doc }}}'
+                   hx-trigger="change" hx-swap="none" hx-sync="#documents:queue all"{% endif %}>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="documents-footer" class="card mt-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      {% for so in signoffs %}
+        <span class="pill bg-blue-50 text-base text-blue-800">✓ {{ so.signer_name }} · PIN · {{ so.server_time|time:"H:i" }}</span>
+      {% empty %}<span class="text-slate-500">Not signed</span>{% endfor %}
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if next_step %}
+        {% if blocked %}<span class="text-amber-800">{{ blocked }}</span>{% endif %}
+        <button class="btn h-14 bg-blue-800 px-6 text-lg {% if blocked %}opacity-40{% endif %}" {% if blocked %}disabled{% endif %}
+                hx-get="{% url 'signoff-modal' 'docsreturn' docs.pk next_step.name %}" hx-target="#modal">Sign (PIN) &amp; close trip</button>
+      {% else %}
+        <a href="{% url 'tablet-home' %}" class="btn h-14 bg-blue-800 px-6 text-lg">All trips</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

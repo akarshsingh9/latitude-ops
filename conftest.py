@@ -110,3 +110,31 @@ def make_trip(db):
         return form.save()
 
     return make
+
+
+@pytest.fixture
+def paid_trip(make_trip, officer, manager, png):
+    """A trip with the briefing signed and the petty cash voucher paid out (stage on_trip)."""
+    from apps.pettycash.models import Voucher
+    from apps.signoffs import engine
+
+    def make(manifest="F26795"):
+        trip = make_trip(manifest)
+        briefing = trip.briefing
+        for item in briefing.items:
+            briefing.set_mark(item["doc"], "valid")
+        briefing.sop_explained = True
+        briefing.save()
+        engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+        engine.sign(briefing, "driver", signature_png=png)
+        voucher = Voucher.start(trip)
+        voucher.rate = Decimal("19.60")
+        voucher.save()
+        engine.sign(voucher, "prepared", signer_user=officer, pin="1234")
+        engine.sign(voucher, "approved", signer_user=manager, pin="1234")
+        engine.sign(voucher, "paid_driver", signature_png=png)
+        engine.sign(voucher, "paid_officer", signer_user=officer, pin="1234")
+        trip.refresh_from_db()
+        return trip
+
+    return make

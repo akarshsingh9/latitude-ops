@@ -1,0 +1,168 @@
+{% load voucher_extras %}
+<div id="voucher">
+  {% if next_step.name == "approved" %}
+  {# Waiting for the manager: pick up the approval without going back to All trips (not while typing). #}
+  <div hx-get="{% url 'petty-cash-body' trip.pk %}" hx-trigger="every 8s [!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)]"
+       hx-target="#voucher" hx-swap="outerHTML" hx-sync="this:drop"></div>
+  {% endif %}
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-semibold">Petty cash voucher</h1>
+      <div class="text-slate-600">{{ voucher.number }} · {{ voucher.template|default_if_none:"no template" }}</div>
+    </div>
+    <div class="flex items-center gap-2">
+      {% if locked %}<span class="pill bg-blue-50 text-base text-blue-800">Paid out · locked</span>
+      {% elif next_step.name == "approved" %}<span class="pill pill-warn text-base">Waiting for approval</span>
+      {% elif next_step.name == "paid_driver" or next_step.name == "paid_officer" %}<span class="pill bg-blue-50 text-base text-blue-800">Approved</span>
+      {% else %}<span class="pill text-base ring-1 ring-slate-300 bg-white">Draft</span>{% endif %}
+      {% if not locked %}
+        <button type="button" class="btn btn-secondary h-12" hx-post="{% url 'petty-cash-reset' trip.pk %}"
+                hx-confirm="Put the lines back as the route template has them?" hx-target="#voucher" hx-swap="outerHTML">Reset to template</button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+    <div class="card lg:col-span-3">
+      <table class="w-full table-fixed">
+        <colgroup><col class="w-14"><col><col class="w-36"><col class="w-36"><col class="w-14"></colgroup>
+        <thead><tr><th class="th w-12"></th><th class="th">Description</th><th class="th text-right">USD</th><th class="th text-right">ZMW</th><th class="th w-12"></th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+          <tr class="border-t border-slate-100">
+            <td class="td">
+              <input type="checkbox" name="value" value="1" class="h-7 w-7" aria-label="Include {{ l.name }}"
+                     {% if l.included %}checked{% endif %} {% if locked %}disabled{% endif %}
+                     hx-post="{% url 'petty-cash-line' trip.pk l.pk %}" hx-vals='{"field": "included"}' hx-trigger="change"
+                     hx-target="#voucher" hx-swap="outerHTML">
+            </td>
+            <td class="td {% if not l.included %}text-slate-400{% endif %}">
+              <div>{{ l.name }}</div>
+              {% if l.is_rated %}
+                <label class="flex items-center gap-2 text-sm text-slate-600">×
+                  <input name="value" value="{{ l.quantity|normalise }}" inputmode="decimal" class="input h-11 w-20 text-right text-base" aria-label="Quantity"
+                         {% if locked %}disabled{% endif %}
+                         hx-post="{% url 'petty-cash-line' trip.pk l.pk %}" hx-vals='{"field": "quantity"}' hx-trigger="change"
+                         hx-target="#voucher-side" hx-select="#voucher-side" hx-swap="outerHTML"
+                         hx-select-oob="#voucher-totals,#line-amount-{{ l.pk }}">
+                  {{ l.unit_label }} at {{ l.unit_rate|normalise }}</label>
+              {% elif l.note %}<div class="text-sm text-slate-500">{{ l.note }}</div>{% endif %}
+            </td>
+            {% for currency in currencies %}
+              <td class="td text-right">
+                {% if l.currency == currency %}
+                  {% if l.is_rated %}<span id="line-amount-{{ l.pk }}" class="text-base {% if not l.included %}text-slate-400{% endif %}">{{ l.amount|money }}</span>
+                  {% else %}
+                    <input name="value" value="{{ l.amount|money_plain }}" inputmode="decimal" class="input h-11 w-28 text-right text-base {% if not l.included %}text-slate-400{% endif %}" aria-label="{{ l.name }} amount"
+                           {% if locked %}disabled{% endif %}
+                           hx-post="{% url 'petty-cash-line' trip.pk l.pk %}" hx-vals='{"field": "amount"}' hx-trigger="change"
+                           hx-target="#voucher-side" hx-select="#voucher-side" hx-swap="outerHTML" hx-select-oob="#voucher-totals">
+                  {% endif %}
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="td">
+              {% if not l.from_template and not locked %}
+                <button type="button" class="h-11 w-11 rounded-lg text-xl text-slate-500" aria-label="Remove {{ l.name }}"
+                        hx-post="{% url 'petty-cash-line-delete' trip.pk l.pk %}" hx-target="#voucher" hx-swap="outerHTML">&times;</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="td py-6 text-center text-slate-500" colspan="5">No lines</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot id="voucher-totals">
+          <tr class="border-t-2 border-slate-800 text-lg font-semibold">
+            <td class="td" colspan="2">Total</td>
+            <td class="td text-right">{{ totals.USD|money }}</td>
+            <td class="td text-right">{{ totals.ZMW|money }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      {% if not locked %}
+      <div x-data="{ open: false }" class="mt-3">
+        <button type="button" class="btn btn-secondary h-12" x-show="!open" @click="open = true">+ Add line</button>
+        <form x-show="open" x-cloak class="grid grid-cols-2 gap-2 sm:grid-cols-5" hx-post="{% url 'petty-cash-add' trip.pk %}" hx-target="#voucher" hx-swap="outerHTML">
+          <input name="name" placeholder="Description" class="input h-12 col-span-2" required>
+          <select name="currency" class="input h-12"><option>USD</option><option>ZMW</option></select>
+          <input name="amount" placeholder="Amount" inputmode="decimal" class="input h-12" required>
+          <button class="btn h-12 bg-blue-800">Add</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <div id="voucher-side" class="space-y-4 lg:col-span-2">
+      {% if error %}<p role="alert" class="rounded-lg bg-red-50 p-3 font-medium text-red-700">{{ error }}</p>{% endif %}
+      {% if voucher.sent_back_reason and next_step.name == "prepared" %}
+        <p class="rounded-lg bg-amber-50 p-3 text-amber-900"><b>Sent back</b> by {{ voucher.sent_back_by.get_full_name|default:voucher.sent_back_by.username }}: {{ voucher.sent_back_reason }}</p>
+      {% endif %}
+
+      <div class="card">
+        <h2 class="mb-2 text-xl font-semibold">How the cash is paid</h2>
+        <form hx-post="{% url 'petty-cash-plan' trip.pk %}" hx-trigger="change" hx-target="#voucher-side" hx-select="#voucher-side" hx-swap="outerHTML">
+          <dl class="space-y-2">
+            <div class="flex items-center justify-between gap-3"><dt>USD on voucher</dt><dd class="font-medium">{{ totals.USD|money }}</dd></div>
+            <div class="flex items-center justify-between gap-3"><dt>Paid in USD notes</dt>
+              <dd><input name="notes" value="{{ notes_value|money_plain }}" inputmode="decimal" class="input h-12 w-32 text-right" aria-label="USD notes" {% if locked %}disabled{% endif %}></dd></div>
+            <div class="flex items-center justify-between gap-3"><dt>USD balance to convert</dt><dd class="font-medium">{% if breakdown %}{{ breakdown.usd_balance|money }}{% else %}—{% endif %}</dd></div>
+            <div class="flex items-center justify-between gap-3"><dt>Rate, ZMW per USD</dt>
+              <dd><input name="rate" value="{{ voucher.rate|money_plain:4 }}" inputmode="decimal" class="input h-12 w-32 text-right" aria-label="Rate" {% if locked %}disabled{% endif %}></dd></div>
+            <div class="flex items-center justify-between gap-3"><dt>Kwacha for the balance</dt><dd class="font-medium">{% if breakdown %}{{ breakdown.kwacha_for_balance|whole }}{% else %}—{% endif %}</dd></div>
+            <div class="flex items-center justify-between gap-3"><dt>Kwacha lines on voucher</dt><dd class="font-medium">{{ totals.ZMW|money }}</dd></div>
+          </dl>
+        </form>
+        {% if problem %}<p class="mt-2 text-amber-800">{{ problem }}</p>{% endif %}
+        <div class="mt-3 rounded-lg bg-blue-50 p-3">
+          <div class="text-blue-800">Driver receives</div>
+          {% if breakdown %}<div class="text-2xl font-semibold">USD {{ breakdown.notes|money }} <span class="text-base font-normal">notes, and</span> ZMW {{ breakdown.kwacha_paid|whole }}</div>
+          {% else %}<div class="text-2xl font-semibold">—</div>{% endif %}
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <span>Cash collected by</span>
+          <form class="inline-flex overflow-hidden rounded-lg ring-1 ring-slate-300" hx-post="{% url 'petty-cash-collector' trip.pk %}" hx-target="#voucher-side" hx-select="#voucher-side" hx-swap="outerHTML">
+            <button name="who" value="driver" class="min-h-11 px-4 {% if voucher.collector_is_driver %}bg-blue-700 text-white{% endif %}" {% if locked %}disabled{% endif %}>Driver</button>
+            <button name="who" value="other" class="min-h-11 px-4 {% if not voucher.collector_is_driver %}bg-blue-700 text-white{% endif %}" {% if locked %}disabled{% endif %}>Someone else</button>
+          </form>
+          {% if not voucher.collector_is_driver %}
+          <form class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2" hx-post="{% url 'petty-cash-collector' trip.pk %}" hx-trigger="change" hx-target="#voucher-side" hx-select="#voucher-side" hx-swap="outerHTML">
+            <input type="hidden" name="who" value="other">
+            <input name="collector_name" value="{{ voucher.collector_name }}" placeholder="Name" class="input h-12" {% if locked %}disabled{% endif %}>
+            <input name="collector_nrc" value="{{ voucher.collector_nrc }}" placeholder="NRC" class="input h-12" {% if locked %}disabled{% endif %}>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="mb-2 text-xl font-semibold">Sign-offs</h2>
+        <ol class="space-y-2">
+          {% for row in steps %}
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span>{{ forloop.counter }}. {{ row.label }}</span>
+              {% if row.so %}<span class="pill bg-blue-50 text-base text-blue-800">✓ {{ row.so.signer_name }} · {% if row.so.method == "pin" %}PIN{% else %}signed{% endif %} · {{ row.so.server_time|time:"H:i" }}</span>
+              {% else %}<span class="pill text-base">Not signed</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        {% if blocked and next_step.name == "prepared" %}<span class="w-full text-amber-800">{{ blocked }}</span>{% endif %}
+        {% if next_step.name == "prepared" %}
+          <button class="btn h-14 flex-1 bg-blue-800 text-lg {% if blocked %}opacity-40{% endif %}" {% if blocked %}disabled{% endif %}
+                  hx-get="{% url 'signoff-modal' 'pettycash' voucher.pk 'prepared' %}" hx-target="#modal">Sign as preparer (PIN)</button>
+        {% elif next_step.name == "approved" %}
+          <span class="btn h-14 flex-1 bg-slate-300 text-lg text-slate-600" aria-disabled="true">Waiting for the ops manager</span>
+        {% elif next_step %}
+          <a href="{% url 'pay-out' trip.pk %}" class="btn h-14 flex-1 bg-blue-800 text-lg">Pay out</a>
+        {% else %}
+          <span class="btn h-14 flex-1 bg-slate-300 text-lg text-slate-600" aria-disabled="true">Paid out</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

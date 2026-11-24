@@ -6,7 +6,7 @@ Myca exports (trucks, trailers, drivers, trip types, route budgets) and the agre
 ## 1. Roles
 | Role | Where | Does |
 |---|---|---|
-| Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, debrief, shortage, documents returned, closes trips |
+| Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, shortage, documents returned, closes trips |
 | Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, resolves disputes, approves briefing overrides |
 | Admin | Web dashboard | Users, tablets, PIN resets, audit log. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
 | Driver | Tablet only, no account | Signs with a stylus on the ops officer's tablet |
@@ -37,16 +37,13 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
   (Diesel LSD, Petrol, …). Tablet dropdowns (these, and trucks) end with "Not listed? Add …", which creates a
   *provisional* entry. Anyone on the dashboard confirms it or merges it into an existing entry (Settings > To confirm).
   A merged entry is kept, pointing at the one that replaced it; nothing is deleted.
-- **Trip types:** code, name, required documents, optional documents. Seed exactly these five (from Myca);
-  the admin can add more in Settings later.
-
-  | Code | Name | Required documents | Optional documents |
-  |---|---|---|---|
-  | F | Cross-Border Fuel | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, commercial invoice, loading/delivery voucher, tanker inspection report, customs exit note, customs release order, customs declaration, certificate of marking, marked petroleum certificate, fuel received voucher | Customs payment receipt, transit declaration, transit authorization, temporary import permit, TRA EFT, Tanzania road tax, Tanzania income tax, Tanzania health certificate, toll road fee receipt, road tax receipt, fuel purchase receipt, parking receipt, weighbridge ticket, fuel delivery note, declaration of shortage, shortage incident report, other |
-  | L | Local Parrogate | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, weighbridge ticket | Toll road fee receipt, declaration of shortage, shortage incident report, other |
-  | EO | Edible Oil | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, clearance certificate, commercial invoice, customs release order, customs declaration, customs exit note, loading weighbridge ticket, delivery weighbridge ticket | Toll road fee receipt, road tax receipt, Tanzania road tax, Tanzania income tax, fuel purchase receipt, declaration of shortage, shortage incident report, other |
-  | FL | Fuel Local | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist, fuel received voucher, gate pass | Toll road fee receipt, fuel purchase receipt, declaration of shortage, shortage incident report, other |
-  | LV | Local Vamara | Briefing/debriefing form, petty cash voucher, road manifest, road consignment note, document return checklist (checked against Myca: this is the full list) | Gate pass, weighbridge ticket, toll road fee receipt, declaration of shortage, shortage incident report, other |
+- **Trip types:** code, name, document list. Seed exactly these five (names from Myca); the admin can add more in
+  Settings later. Every type lists the same 18 lines of Latitude paper sheet "Debrief: order of documents returned"
+  (the same sheet is in the LT111, LT139 and LT056 packs), in this order: Latitude manifest, Latitude RCN, Loading
+  weighbridge slip, Offloading weighbridge slip, Asycuda release order, ASYCUDA World (CE20), Custom levy, Carbon tax,
+  CVG, EMA, Zimbabwe toll, Livingstone bridge fee, Parking ZIM, Ministry of Health (COVID-19), Ministry of Health
+  (COVID-19) - Wilson Milanzi, Truck park receipt, Zambia council levy, Tolls Zambia. No document is mandatory.
+  The Myca required/optional lists are not used.
 - **Routes + cost lines:** route name (Myca names: DAR - ZAMBIA, LUSAKA - BEIRA, …) and its petty-cash lines:
   name, currency (USD/ZMW), default amount *or* rate × unit (per night, per km, per day), note, on-by-default yes/no.
   Lines come from Latitude's paper vouchers first; Myca's route budgets only seed routes with no paper voucher.
@@ -94,9 +91,8 @@ offload point, product, litres ordered (typed, not pre-filled).
 - Approver ≠ preparer. Works at phone width.
 
 ## 8. Debrief
-Start/end odometer → distance; left Zambia / back in Zambia (date + border) → days out; opening/closing fuel;
-fuel issued per stop (litres) → fuel used, km/L; cash returned (USD, ZMW).
-Sign-offs: driver (signature) + ops officer (PIN).
+Removed from the MVP (odometer, days out, fuel used and cash returned are not recorded in this app).
+The section number is kept so references to sections 9 and 10 stay valid.
 
 ## 9. Declaration of shortage
 - Inputs: loaded at 20°C (L), offloaded at 20°C (L), **Fuel rate per litre (ZMW)** (typed in; no fuel price table).
@@ -106,13 +102,18 @@ Sign-offs: driver (signature) + ops officer (PIN).
   {chargeable} litres of {product} found on offloading at {offload point}. I agree that ZMW {deduction} will be deducted from my pay."
 - Driver accepts and signs, or taps "Driver disputes" (goes to the manager's queue; nothing deducted until resolved).
 - Ops manager authorises (PIN, dashboard).
+- A shortage is optional: the ops officer records one only when there is a loss. Once recorded, the trip can't
+  close until it is authorised or waived. An unsigned, undisputed shortage can be discarded.
+- A disputed shortage skips the driver's signature. The ops manager either upholds it (PIN; the deduction stands)
+  or waives it (reason + PIN; nothing is deducted). There is no send-back.
+- Loss, allowance, chargeable litres and the deduction show live as the officer types; the server recalculates.
 
 ## 10. Documents returned
-- List = trip type's required documents + any optional ones handed in. One "Received" tick per document.
-- Forms made in this app (briefing/debriefing form, petty cash voucher, document return checklist,
-  declaration of shortage) tick themselves.
-- Trip can't close while a required document is missing, unless the manager waives it (reason).
-- Sign-offs: driver (handover signature) + ops officer (PIN).
+- List = the trip type document list (all 18 paper lines, section 3). One "Received" tick per document: ticked = yes,
+  not ticked = no. No document is mandatory, there are no optional documents and no waiver.
+- Opens once the petty cash voucher is paid out. Ticks save in the background, in order.
+- The trip can close with any documents unticked. Only an open declaration of shortage holds it (section 9).
+- Sign-off: ops officer (PIN) only, which closes the trip. No driver signature.
 
 ## 11. Sign-off engine
 - `SignOff(form_type, form_id, form_version, step, signer, role, method[pin|signature], device, server_time, content_sha256, signature_image)`.
@@ -145,11 +146,11 @@ Top nav: **Trips · Approvals (badge) · Fleet · Settings**.
 6. Preparer tries to approve own voucher → refused. Payout before approval → refused.
 7. Editing a signed voucher → prior sign-offs cancelled, both versions kept, log shows it.
 8. Direct UPDATE/DELETE on the sign-off table → rejected by the database.
-9. Trip with a missing required document → "Close trip" blocked; manager waiver unblocks it.
+9. Trip with an open declaration of shortage → "Close trip" blocked until the ops manager authorises or waives it; unticked documents never block it.
 10. F26795 → trip type F; FL26506 → FL; EO12345 → EO; XY12345 → refused (unknown type); duplicate manifest → refused.
 11. Wrong PIN 5 times → PIN locked; admin reset unlocks.
 12. Every tablet screen usable at 1280×800 with touch only.
 13. Payout rounding: USD 1,051.00 → notes 1,000, balance 51; USD 999.00 → notes 900, balance 99; USD 1,100.00 → notes 1,100, balance 0.
 
 ## 15. Not in the MVP
-SMS/email alerts, driver photos, Myca API, offline data entry, budget-vs-actual, fuel price table.
+SMS/email alerts, the debrief form, driver photos, Myca API, offline data entry, budget-vs-actual, fuel price table.

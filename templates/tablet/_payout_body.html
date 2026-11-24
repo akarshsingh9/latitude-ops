@@ -1,0 +1,43 @@
+{% load voucher_extras %}
+<div id="payout" class="card space-y-4 lg:p-6">
+  <div class="flex flex-wrap gap-2">
+    {% if prepared %}<span class="pill bg-blue-50 text-base text-blue-800">✓ Prepared · {{ prepared.signer_name }} · {{ prepared.server_time|time:"H:i" }}</span>{% endif %}
+    {% if approved %}<span class="pill bg-blue-50 text-base text-blue-800">✓ Approved · {{ approved.signer_name }} · {{ approved.server_time|time:"H:i" }}</span>{% endif %}
+  </div>
+  <h1 class="text-3xl font-semibold">Cash received</h1>
+  {% if error %}<p role="alert" class="font-medium text-red-700">{{ error }}</p>{% endif %}
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="rounded-xl bg-blue-50 p-4"><div class="text-blue-800">US dollars, notes</div><div class="text-3xl font-semibold">USD {{ payout.notes|money }}</div></div>
+    <div class="rounded-xl bg-blue-50 p-4"><div class="text-blue-800">Kwacha</div><div class="text-3xl font-semibold">ZMW {{ payout.kwacha_paid|whole }}</div></div>
+  </div>
+  <p class="text-xl">I, <b>{{ voucher.collector_display|default:"…" }}</b>, received this cash for trip <b>{{ trip.truck.fleet_no }}</b>, manifest <b>{{ trip.manifest_no }}</b>.</p>
+
+  {% if next_step.name == "paid_driver" %}
+    <form id="signature-form" hx-post="{% url 'pay-out-sign' trip.pk %}" hx-target="#payout" hx-swap="outerHTML">
+      <div class="relative rounded-xl border-2 border-dashed border-slate-300">
+        {% include "signoffs/_signature_pad.html" %}
+        <button type="button" data-signature-clear class="btn btn-secondary absolute right-3 top-3 h-11">Clear</button>
+        <div class="px-4 pb-2 text-slate-500">Driver's signature</div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" class="min-h-11 font-medium text-blue-800 underline" onclick="document.getElementById('other-collector').classList.toggle('hidden')">Someone else collecting? Record their name and NRC</button>
+        <div class="flex gap-3">
+          <a href="{% url 'petty-cash' trip.pk %}" class="btn btn-secondary h-14 px-6 text-lg">‹ Back</a>
+          <button class="btn h-14 bg-blue-800 px-6 text-lg">Driver accepts &amp; signs</button>
+        </div>
+      </div>
+    </form>
+    <form id="other-collector" class="{% if voucher.collector_is_driver %}hidden{% endif %} grid grid-cols-1 gap-2 sm:grid-cols-2"
+          hx-post="{% url 'pay-out-collector' trip.pk %}" hx-trigger="change" hx-target="#payout" hx-swap="outerHTML">
+      <input type="hidden" name="who" value="other">
+      <input name="collector_name" value="{{ voucher.collector_name }}" placeholder="Name" class="input h-12">
+      <input name="collector_nrc" value="{{ voucher.collector_nrc }}" placeholder="NRC" class="input h-12">
+    </form>
+  {% else %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="pill bg-blue-50 text-base text-blue-800">✓ {{ voucher.collector_display }} signed</span>
+      <button class="btn h-14 bg-blue-800 px-6 text-lg" id="confirm-payout"
+              hx-get="{% url 'signoff-modal' 'pettycash' voucher.pk 'paid_officer' %}" hx-target="#modal">Confirm payout (PIN)</button>
+    </div>
+  {% endif %}
+</div>

@@ -1,5 +1,27 @@
 {% extends "tablet/trip_base.html" %}
 {% block trip_content %}
+<div id="edit-confirm" style="display:none" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/60 p-4"
+     onclick="if (event.target === this) closeEdit()">
+  <form method="post" class="w-[560px] max-w-full rounded-2xl bg-white p-6 shadow-xl"
+        onsubmit="var b = this.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Opening…'">
+    {% csrf_token %}
+    <h2 class="mb-3 text-2xl font-semibold">Edit signed briefing?</h2>
+    <p class="mb-4 text-lg"><b class="trip-label"></b>. Once you change anything, the signatures are cancelled and the officer and driver sign again.</p>
+    <div class="flex justify-end gap-3">
+      <button type="button" class="btn btn-secondary h-14 px-6 text-lg" onclick="closeEdit()">Cancel</button>
+      <button type="submit" class="btn h-14 bg-blue-800 px-6 text-lg">Yes, edit it</button>
+    </div>
+  </form>
+</div>
+<script>
+  function askEdit(button) {
+    var box = document.getElementById("edit-confirm");
+    box.querySelector("form").action = button.dataset.url;
+    box.querySelector(".trip-label").textContent = button.dataset.label;
+    box.style.display = "flex";
+  }
+  function closeEdit() { document.getElementById("edit-confirm").style.display = "none"; }
+</script>
 {# Own element: the sign-off modals fire signoff-done, which reloads the whole body. #}
 <div hx-get="{% url 'briefing-body' trip.pk %}" hx-trigger="signoff-done from:body"
      hx-target="#briefing" hx-swap="outerHTML"></div>
