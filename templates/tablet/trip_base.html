@@ -5,29 +5,27 @@
 {% endblock %}
 {% block main_class %}p-0{% endblock %}
 {% block content %}
-{# Landscape: a side rail next to the form. Portrait: the rail becomes a block above it. #}
+{# Landscape: a side rail next to the form. Portrait: a compact bar above it (the header already names the trip). #}
 <div class="flex flex-col lg:min-h-[calc(100vh-3.5rem)] lg:flex-row">
-  <nav class="w-full shrink-0 border-b border-slate-200 bg-white p-4 lg:w-64 lg:border-b-0 lg:border-r">
-    <a href="{% url 'tablet-home' %}" class="btn btn-secondary mb-4 h-14 w-full justify-start text-xl font-semibold text-blue-800">‹ All trips</a>
-    <div class="text-xl font-semibold">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</div>
-    <div>{{ trip.driver.name }}</div>
-    <div class="text-slate-600">{{ trip.route.name }} · {{ trip.product.name }} {{ trip.litres_ordered }} L</div>
-    {% if not locked %}<a href="{% url 'edit-trip' trip.pk %}" class="mt-1 inline-flex min-h-11 items-center font-medium text-blue-800">Edit trip details</a>{% endif %}
-    <div class="grid grid-cols-2 gap-x-6 lg:block">
-      <div>
-        <div class="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Departure</div>
-        <a href="{% url 'briefing' trip.pk %}" class="flex min-h-12 items-center justify-between rounded-lg px-3 {% if active == 'briefing' %}bg-blue-50 font-semibold ring-1 ring-blue-300{% endif %}">
-          Briefing <span class="pill">{% if trip.stage == 'briefing' %}Draft{% else %}✓ Signed{% endif %}</span></a>
-        <div class="flex min-h-12 items-center justify-between px-3 text-slate-500">Petty cash <span class="pill">{% if trip.stage == 'petty_cash' %}Next{% else %}Later{% endif %}</span></div>
-      </div>
-      <div>
-        <div class="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Return</div>
-        <div class="flex min-h-12 items-center justify-between px-3 text-slate-500">Debrief <span class="pill">After return</span></div>
-        <div class="flex min-h-12 items-center justify-between px-3 text-slate-500">Shortage <span class="pill">If needed</span></div>
-        <div class="flex min-h-12 items-center justify-between px-3 text-slate-500">Documents returned <span class="pill">After return</span></div>
-      </div>
+  <nav class="w-full shrink-0 border-b border-slate-200 bg-white px-4 py-3 lg:w-64 lg:border-b-0 lg:border-r lg:p-4">
+    <a href="{% url 'tablet-home' %}" class="btn btn-secondary h-12 justify-start text-lg font-semibold text-blue-800 lg:mb-4 lg:h-14 lg:w-full lg:text-xl">‹ All trips</a>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 lg:mt-0 lg:block">
+      <div class="hidden text-xl font-semibold lg:block">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</div>
+      <div class="hidden lg:block">{{ trip.driver.name }}</div>
+      <div class="text-slate-600">{{ trip.route.name }} · {{ trip.product.name }} {{ trip.litres_ordered }} L</div>
+      {% if not locked %}<a href="{% url 'edit-trip' trip.pk %}" class="inline-flex min-h-11 items-center font-medium text-blue-800 lg:mt-1">Edit trip details</a>{% endif %}
+    </div>
+    <div class="mt-2 flex flex-wrap gap-2 lg:mt-0 lg:block">
+      <div class="mb-1 mt-4 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">Departure</div>
+      <a href="{% url 'briefing' trip.pk %}" class="flex min-h-11 items-center gap-2 rounded-full px-4 ring-1 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 {% if active == 'briefing' %}bg-blue-50 font-semibold ring-blue-300{% else %}ring-slate-300 lg:ring-0{% endif %}">
+        Briefing <span class="pill">{% if trip.stage == 'briefing' %}Draft{% else %}✓ Signed{% endif %}</span></a>
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Petty cash <span class="pill">{% if trip.stage == 'petty_cash' %}Next{% else %}Later{% endif %}</span></div>
+      <div class="mb-1 mt-4 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">Return</div>
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Debrief <span class="pill">After return</span></div>
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Shortage <span class="pill">If needed</span></div>
+      <div class="flex min-h-11 items-center gap-2 rounded-full px-4 text-slate-500 ring-1 ring-slate-300 lg:min-h-12 lg:justify-between lg:rounded-lg lg:px-3 lg:ring-0">Documents returned <span class="pill">After return</span></div>
     </div>
   </nav>
-  <section class="min-w-0 flex-1 bg-slate-100 p-6">{% block trip_content %}{% endblock %}</section>
+  <section class="min-w-0 flex-1 bg-slate-100 p-4 lg:p-6">{% block trip_content %}{% endblock %}</section>
 </div>
 {% endblock %}

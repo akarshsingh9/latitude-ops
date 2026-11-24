@@ -147,7 +147,7 @@ def test_signed_briefing_is_locked_until_edit_is_confirmed(tablet_client, make_t
     assert briefing.sop_explained and briefing.version == 1
 
     # All trips offers the edit; the modal asks first, only a POST unlocks
-    assert "Edit signed form" in tablet_client.get("/").content.decode()
+    assert "Edit signed" in tablet_client.get("/").content.decode()
     unlock = reverse("briefing-unlock", args=[trip.pk])
     assert "Edit signed briefing?" in tablet_client.get(unlock).content.decode()
     briefing.refresh_from_db()

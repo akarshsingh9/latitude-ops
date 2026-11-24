@@ -1,5 +1,5 @@
 <div id="briefing">
-  <div class="mb-4 flex items-center justify-between">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-3xl font-semibold">Briefing</h1>
     <div class="flex items-center gap-2">
       {% if locked %}<span class="pill bg-blue-50 text-base text-blue-800">Signed · locked</span>{% endif %}
@@ -34,13 +34,13 @@
     </div>
   </div>
 
-  <div id="briefing-footer" class="card mt-4 flex items-center justify-between gap-4">
+  <div id="briefing-footer" class="card mt-4 flex flex-wrap items-center justify-between gap-4">
     <div class="flex flex-wrap items-center gap-2">
       {% for so in signoffs %}
         <span class="pill bg-blue-50 text-base text-blue-800">✓ {{ so.signer_name }} · {% if so.method == 'pin' %}PIN{% else %}signed{% endif %} · {{ so.server_time|time:"H:i" }}</span>
       {% empty %}<span class="text-slate-500">Not signed</span>{% endfor %}
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       {% if next_step %}
         {% if blocked %}<span class="text-amber-800">{{ blocked }}</span>{% endif %}
         {% if next_step.method == "pin" %}
