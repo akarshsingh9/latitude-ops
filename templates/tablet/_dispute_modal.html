@@ -1,0 +1,16 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
+  <form class="w-[560px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl"
+        hx-post="{% url 'shortage-dispute' trip.pk %}" hx-target="#shortage" hx-swap="outerHTML">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-2xl font-semibold">Driver disputes</h2>
+      <button type="button" class="h-11 w-11 rounded-lg text-2xl" aria-label="Close" onclick="document.getElementById('modal').innerHTML=''">&times;</button>
+    </div>
+    <label class="mb-1 block text-slate-700" for="dispute_reason">Driver reason</label>
+    <textarea id="dispute_reason" name="reason" rows="3" class="input text-lg" autofocus>{{ reason }}</textarea>
+    {% if error %}<p role="alert" class="mt-2 text-red-700">{{ error }}</p>{% endif %}
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="btn btn-secondary h-14 px-6 text-lg" onclick="document.getElementById('modal').innerHTML=''">Cancel</button>
+      <button type="submit" class="btn h-14 bg-blue-800 px-6 text-lg">Send to ops manager</button>
+    </div>
+  </form>
+</div>

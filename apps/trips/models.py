@@ -18,6 +18,7 @@ class Trip(models.Model):
         APPROVAL = "approval", "Waiting approval"
         PAY_OUT = "pay_out", "Ready to pay out"
         ON_TRIP = "on_trip", "On the road"
+        CLOSED = "closed", "Closed"
 
     manifest_no = models.CharField(max_length=20, unique=True)
     trip_type = models.ForeignKey(TripType, on_delete=models.PROTECT, related_name="+")
@@ -73,4 +74,5 @@ class Trip(models.Model):
             self.Stage.APPROVAL: "Waiting for manager",
             self.Stage.PAY_OUT: "Pay out",
             self.Stage.ON_TRIP: "On the road",
+            self.Stage.CLOSED: "Closed",
         }.get(self.stage, "")

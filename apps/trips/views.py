@@ -127,6 +127,8 @@ def edit_url(trip, voucher):
         )  # unsigned, or waiting for the manager's override
     if trip.stage == Trip.Stage.PAY_OUT:
         return reverse("pay-out", args=[trip.pk])  # petty cash approved: pay it out
+    if trip.stage in (Trip.Stage.ON_TRIP, Trip.Stage.CLOSED):
+        return reverse("documents", args=[trip.pk])  # back from the road: documents returned
     return reverse("petty-cash", args=[trip.pk])  # draft, waiting for approval, or paid
 
 
@@ -157,7 +159,7 @@ def home(request):
             ("Waiting for approval", stage_counts.get(Trip.Stage.APPROVAL, 0)),
             ("Ready to pay out", stage_counts.get(Trip.Stage.PAY_OUT, 0)),
             ("On the road", stage_counts.get(Trip.Stage.ON_TRIP, 0)),
-            ("Back · forms to finish", 0),  # arrives with the return forms (Stage 5)
+            ("Closed", stage_counts.get(Trip.Stage.CLOSED, 0)),
         ],
     }
     template = "tablet/_trip_rows.html" if request.headers.get("HX-Request") else "tablet/home.html"

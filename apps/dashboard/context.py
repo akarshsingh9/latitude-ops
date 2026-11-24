@@ -1,5 +1,6 @@
 from apps.briefing.models import BriefingOverride
 from apps.pettycash.models import Voucher
+from apps.shortage.models import Shortage
 
 
 def approvals(request):
@@ -7,5 +8,7 @@ def approvals(request):
     if not request.user.is_authenticated:
         return {}
     return {
-        "approvals_count": len(BriefingOverride.open_requests()) + len(Voucher.awaiting_approval())
+        "approvals_count": len(BriefingOverride.open_requests())
+        + len(Voucher.awaiting_approval())
+        + len(Shortage.awaiting_manager())
     }

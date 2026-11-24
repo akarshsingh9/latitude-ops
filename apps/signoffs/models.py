@@ -89,7 +89,7 @@ class FormVersion(models.Model):
 
 
 class SignableForm(models.Model):
-    """Base for every form that gets signed (briefing, petty cash, debrief, ...).
+    """Base for every form that gets signed (briefing, petty cash, shortage, ...).
 
     Subclasses set FORM_TYPE and implement canonical_content(): everything a signer is
     vouching for. Saving a changed form that already has active sign-offs bumps `version`,
@@ -122,6 +122,10 @@ class SignableForm(models.Model):
 
     def after_signoff(self, signoff):
         """Called inside engine.sign()'s transaction once the sign-off row exists."""
+
+    def skipped_steps(self):
+        """Steps that don't need signing right now (e.g. the driver's, once they dispute)."""
+        return set()
 
     def signature_signer_name(self, step_name):
         """Name printed for a drawn-signature step (the driver), taken from the form, not typed."""

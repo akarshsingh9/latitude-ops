@@ -154,14 +154,14 @@ def test_trip_type_edit_changes_documents(dashboard_client):
     for field in form.document_fields():
         if field.value():
             data[field.html_name] = field.value()
-    gate_pass = next(f for f in form.document_fields() if f.label == "Gate pass")
+    gate_pass = next(f for f in form.document_fields() if f.label == "Zambia council levy")
     data[gate_pass.html_name] = "required"
     data["new_optional"] = "Fuel quality certificate\n"
     assert dashboard_client.post(url, data).status_code == 302
     docs = {td.document.name: td.required for td in lv.type_documents.select_related("document")}
-    assert docs["Gate pass"] is True
+    assert docs["Zambia council levy"] is True
     assert docs["Fuel quality certificate"] is False
-    assert len([d for d in docs.values() if d]) == 6
+    assert len([d for d in docs.values() if d]) == 1
 
 
 def test_new_trip_type_code_is_upper_cased(dashboard_client):
@@ -269,7 +269,7 @@ def test_to_confirm_actions_need_post_and_a_known_list(dashboard_client, tablet)
 def test_trip_types_page_names_the_documents(dashboard_client):
     html = dashboard_client.get("/dashboard/settings/trip-types/").content.decode()
     assert "Required documents" in html and "Optional documents" in html
-    assert "Customs exit note" in html and "Parking receipt" in html
+    assert "Asycuda release order" in html and "Parking ZIM" in html
 
 
 def test_briefing_document_fields_are_styled_and_labelled(dashboard_client):

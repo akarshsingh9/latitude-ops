@@ -33,7 +33,7 @@ Wireframes (exported images): docs/wireframes/
 - `apps/fleet` trucks, trailers (tankers, interlink sets), drivers, briefing document lists (no expiry dates stored)
 - `apps/catalog` customers, loading terminals, offload points, products, trip types, routes + cost lines, loss allowance
 - `apps/trips` trip, manifest number parsing, stages
-- `apps/briefing`, `apps/pettycash`, `apps/debrief`, `apps/shortage`, `apps/docsreturn` one app per form
+- `apps/briefing`, `apps/pettycash`, `apps/shortage`, `apps/docsreturn` one app per form
 - `apps/signoffs` sign-off engine (shared by every form)
 - `apps/dashboard` web dashboard: Trips, Approvals, Fleet, Settings
 - `templates/tablet/` tablet screens, `templates/dashboard/` web screens, `templates/pdf/` PDF layouts

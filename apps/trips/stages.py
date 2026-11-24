@@ -12,7 +12,8 @@ VOUCHER_STAGES = {
 
 
 def refresh_stage(trip):
-    """Move the trip's stage to match which forms are signed (briefing, then petty cash)."""
+    """Move the trip's stage to match which forms are signed (briefing, petty cash, then return)."""
+    from apps.docsreturn.models import DocsReturn
     from apps.pettycash.models import Voucher
 
     briefing = getattr(trip, "briefing", None)
@@ -25,6 +26,10 @@ def refresh_stage(trip):
             stage = Trip.Stage.PETTY_CASH
         else:
             stage = VOUCHER_STAGES[step.name] if step else Trip.Stage.ON_TRIP
+            if stage == Trip.Stage.ON_TRIP:
+                docs = DocsReturn.objects.filter(trip=trip).first()
+                if docs is not None and engine.next_step(docs) is None:
+                    stage = Trip.Stage.CLOSED
     if trip.stage != stage:
         trip.stage = stage
         trip.save(update_fields=["stage"])

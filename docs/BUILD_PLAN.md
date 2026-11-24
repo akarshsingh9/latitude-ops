@@ -36,8 +36,8 @@ Run `/clear` between unrelated tasks so old context doesn't pile up.
 > signature_pad and the ops officer's PIN. Tests for acceptance tests 1, 2, 3 and 6 first.
 
 ## Stage 5 — Return forms and close (week 6)
-> Build Debrief (8), Declaration of shortage (9) with the pre-written declaration and dispute flow, and
-> Documents returned (10) with auto-ticked app forms and the close/waiver rule. Tests for acceptance tests 4, 5 and 9.
+> Build Declaration of shortage (9) with the pre-written declaration and dispute flow (the debrief, 8, was dropped), and
+> Documents returned (10) as one flat paper-sheet tick list (nothing mandatory, no waiver, officer PIN only). Tests for acceptance tests 4, 5 and 9.
 
 ## Stage 6 — Records and output (week 7)
 > Build the trip record page with the sign-off log (no fingerprint column), WeasyPrint PDFs per signed

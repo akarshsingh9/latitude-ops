@@ -38,7 +38,7 @@ def active_signoffs(form):
 
 
 def next_step(form):
-    done = set(active_signoffs(form).values_list("step", flat=True))
+    done = set(active_signoffs(form).values_list("step", flat=True)) | set(form.skipped_steps())
     return next((s for s in get_flow(form.FORM_TYPE).steps if s.name not in done), None)
 
 
@@ -163,10 +163,13 @@ def _check_driver_signature(name, png):
 
 def _check_order(form, flow, step, signer_user):
     done = {s.step: s for s in active_signoffs(form)}
+    skipped = set(form.skipped_steps())
     if step.name in done:
         raise SignOffRefused(f"The {step.display} has already signed.")
+    if step.name in skipped:
+        raise SignOffRefused(f"The {step.display} doesn't sign this form.")
     for earlier in flow.steps[: flow.index(step.name)]:
-        if earlier.name not in done:
+        if earlier.name not in done and earlier.name not in skipped:
             raise SignOffRefused(f"The {earlier.display} must sign first.")
     if step.not_same_signer_as:
         earlier = done.get(step.not_same_signer_as)

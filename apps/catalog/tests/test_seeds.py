@@ -15,9 +15,9 @@ def _counts(code):
 
 @pytest.mark.parametrize(
     ("code", "required", "optional"),
-    [("F", 14, 17), ("L", 6, 4), ("EO", 12, 8), ("FL", 7, 5), ("LV", 5, 6)],
+    [("F", 0, 18), ("L", 0, 18), ("EO", 0, 18), ("FL", 0, 18), ("LV", 0, 18)],
 )
-def test_five_trip_types_with_spec_document_counts(code, required, optional):
+def test_five_trip_types_follow_the_paper_sheet(code, required, optional):
     assert _counts(code) == (required, optional)
 
 
@@ -25,17 +25,17 @@ def test_exactly_five_trip_types_seeded():
     assert set(TripType.objects.values_list("code", flat=True)) == {"F", "L", "EO", "FL", "LV"}
 
 
-def test_app_made_forms_are_marked():
-    f = TripType.objects.get(code="F")
-    ticked = set(
-        f.type_documents.filter(document__made_in_app=True).values_list("document__name", flat=True)
-    )
-    assert ticked == {
-        "Briefing/debriefing form",
-        "Petty cash voucher",
-        "Document return checklist",
-        "Declaration of shortage",
-    }
+def test_every_trip_type_lists_the_paper_sheet_in_order():
+    for trip_type in TripType.objects.all():
+        names = [td.document.name for td in trip_type.type_documents.all()]
+        assert len(names) == 18
+        assert names[:4] == [
+            "Latitude manifest",
+            "Latitude RCN",
+            "Loading weighbridge slip",
+            "Offloading weighbridge slip",
+        ]
+        assert "Custom levy" in names
 
 
 def _totals(template):

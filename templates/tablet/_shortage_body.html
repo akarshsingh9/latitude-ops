@@ -1,0 +1,102 @@
+{% load voucher_extras %}
+<div id="shortage">
+  {% if shortage and next_step.name == "authorised" %}
+  {# With the manager: pick up the decision without going back to All trips (not while typing). #}
+  <div hx-get="{% url 'shortage-body' trip.pk %}" hx-trigger="every 8s [!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)]"
+       hx-target="#shortage" hx-swap="outerHTML" hx-sync="this:drop"></div>
+  {% endif %}
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-semibold">Declaration of shortage</h1>
+    {% if shortage %}<span class="pill text-base {% if shortage.is_authorised %}bg-blue-50 text-blue-800{% else %}pill-warn{% endif %}">{{ shortage.status }}</span>{% endif %}
+  </div>
+
+  {% if not shortage %}
+  <div class="card flex flex-wrap items-center justify-between gap-4">
+    <span class="text-lg">No shortage recorded</span>
+    <div class="flex gap-3">
+      <form method="post" action="{% url 'shortage-start' trip.pk %}">{% csrf_token %}
+        <button class="btn h-14 bg-blue-800 px-6 text-lg">Record a shortage</button></form>
+      <a href="{% url 'documents' trip.pk %}" class="btn btn-secondary h-14 px-6 text-lg">Documents returned</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    {# The sums run in the browser as you type (same rules as the server, which has the final say); saving happens in the background. #}
+    <div class="card" id="shortage-fields" hx-post="{% url 'shortage-fields' trip.pk %}" hx-trigger="input changed delay:800ms, change"
+         hx-include="#shortage-fields input" hx-target="#shortage-footer" hx-select="#shortage-footer" hx-swap="outerHTML"
+         hx-select-oob="#shortage-declaration" hx-sync="this:replace"
+         x-data="{
+           loaded: '{{ shortage.loaded_l|default_if_none:'' }}', off: '{{ shortage.offloaded_l|default_if_none:'' }}',
+           rate: '{{ shortage.fuel_rate|money_plain }}', pct: {{ shortage.allowance_pct|stringformat:'s' }},
+           n(v) { return parseFloat(String(v).replace(/,/g, '')) || 0 },
+           get ready() { return this.loaded !== '' && this.off !== '' },
+           get loss() { return this.n(this.loaded) - this.n(this.off) },
+           get allow() { return this.n(this.loaded) * this.pct / 100 },
+           get charge() { return Math.max(0, Math.round(this.loss - this.allow)) },
+           get cost() { return Math.round(this.charge * Math.round(this.n(this.rate) * 100)) / 100 },
+           fmt(v, d) { return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) }
+         }">
+      <h2 class="mb-2 text-xl font-semibold">Calculation</h2>
+      <dl class="space-y-3">
+        <div class="flex items-center justify-between gap-3"><dt>Loaded at 20°C (L)</dt>
+          <dd><input name="loaded_l" x-model="loaded" inputmode="numeric" class="input h-12 w-40 text-right text-lg" {% if locked %}disabled{% endif %}></dd></div>
+        <div class="flex items-center justify-between gap-3"><dt>Offloaded at 20°C (L)</dt>
+          <dd><input name="offloaded_l" x-model="off" inputmode="numeric" class="input h-12 w-40 text-right text-lg" {% if locked %}disabled{% endif %}></dd></div>
+        <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-2"><dt>Loss</dt>
+          <dd class="text-lg" x-text="ready ? fmt(loss) + ' L' : '—'">{% if shortage.loss is not None %}{{ shortage.loss|floatformat:"0g" }} L{% else %}—{% endif %}</dd></div>
+        <div class="flex items-center justify-between gap-3"><dt>Allowance · {{ shortage.allowance_pct|normalise }}% of loaded</dt>
+          <dd class="text-lg" x-text="loaded !== '' ? fmt(allow) + ' L' : '—'">{% if shortage.allowance is not None %}{{ shortage.allowance|floatformat:"0g" }} L{% else %}—{% endif %}</dd></div>
+        <div class="flex items-center justify-between gap-3 font-semibold"><dt>Chargeable shortage</dt>
+          <dd class="text-xl" x-text="ready ? fmt(charge) + ' L' : '—'">{% if shortage.chargeable is not None %}{{ shortage.chargeable|floatformat:"0g" }} L{% else %}—{% endif %}</dd></div>
+        <div class="flex items-center justify-between gap-3"><dt>Fuel rate per litre (ZMW)</dt>
+          <dd><input name="fuel_rate" x-model="rate" inputmode="decimal" class="input h-12 w-40 text-right text-lg" {% if locked %}disabled{% endif %}></dd></div>
+      </dl>
+      <div class="mt-3 flex items-center justify-between rounded-lg bg-amber-50 p-3 text-amber-900">
+        <span>Deduction from driver pay</span>
+        <span class="text-right"><b class="text-2xl" x-text="ready && rate !== '' ? 'ZMW ' + fmt(cost, 2) : '—'">{% if shortage.calculated_deduction is not None %}ZMW {{ shortage.calculated_deduction|money }}{% else %}—{% endif %}</b>{% if shortage.disputed and not shortage.resolution %}<span class="block text-sm">disputed · not deducted yet</span>{% elif shortage.resolution == "waived" %}<span class="block text-sm">waived · not deducted</span>{% endif %}</span>
+      </div>
+    </div>
+
+    <div class="card" id="shortage-declaration">
+      <h2 class="mb-2 text-xl font-semibold">Driver declaration</h2>
+      {% if declaration %}
+        <p class="rounded-lg bg-slate-50 p-4 text-lg leading-relaxed">{{ declaration }}</p>
+      {% else %}
+        <p class="rounded-lg bg-slate-50 p-4 text-slate-500">Fill in the figures</p>
+      {% endif %}
+      {% if shortage.disputed %}
+        <div class="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900">
+          <b>Driver disputes:</b> {{ shortage.dispute_reason }}
+          {% if shortage.resolution %}<div class="mt-1"><b>Ops manager {{ shortage.get_resolution_display|default:shortage.resolution }}.</b> {{ shortage.resolution_note }}</div>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="shortage-footer" class="card mt-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      {% for so in signoffs %}
+        <span class="pill bg-blue-50 text-base text-blue-800">✓ {{ so.signer_name }} · {% if so.method == 'pin' %}PIN{% else %}signed{% endif %} · {{ so.server_time|time:"H:i" }}</span>
+      {% empty %}<span class="pill text-base">Driver: not signed</span>{% endfor %}
+      {% if next_step.name == "authorised" %}<span class="pill pill-warn text-base">Ops manager authorises in dashboard</span>{% endif %}
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if can_discard %}
+        <form method="post" action="{% url 'shortage-discard' trip.pk %}" onsubmit="return confirm('Discard this shortage?')">{% csrf_token %}
+          <button class="btn btn-secondary h-14 px-6 text-lg">Discard</button></form>
+      {% endif %}
+      {% if next_step.name == "driver" %}
+        {% if blocked %}<span class="text-amber-800">{{ blocked }}</span>{% endif %}
+        <button class="btn btn-secondary h-14 px-6 text-lg {% if not shortage.has_figures %}opacity-40{% endif %}" {% if not shortage.has_figures %}disabled{% endif %}
+                hx-get="{% url 'shortage-dispute' trip.pk %}" hx-target="#modal">Driver disputes</button>
+        <button class="btn h-14 bg-blue-800 px-6 text-lg {% if blocked %}opacity-40{% endif %}" {% if blocked %}disabled{% endif %}
+                hx-get="{% url 'signature-modal' 'shortage' shortage.pk 'driver' %}" hx-target="#modal">Driver accepts &amp; signs</button>
+      {% elif shortage.disputed and not shortage.resolution %}
+        <button class="btn btn-secondary h-14 px-6 text-lg" hx-post="{% url 'shortage-withdraw' trip.pk %}" hx-target="#shortage" hx-swap="outerHTML">Driver accepts after all</button>
+      {% elif not next_step %}
+        <a href="{% url 'documents' trip.pk %}" class="btn h-14 bg-blue-800 px-6 text-lg">Documents returned</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>

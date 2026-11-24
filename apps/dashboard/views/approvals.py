@@ -9,6 +9,7 @@ from apps.accounts import pins
 from apps.accounts.models import Role
 from apps.briefing.models import BriefingOverride
 from apps.pettycash.models import Voucher
+from apps.shortage.models import Shortage
 from apps.signoffs import engine
 from apps.signoffs.models import SignOff
 
@@ -47,6 +48,17 @@ def _waiting():
                 "summary": o.doc_name,
                 "detail": o.reason,
                 "time": o.requested_at,
+            }
+        )
+    for sh in Shortage.awaiting_manager():
+        items.append(
+            {
+                "kind": "Shortage dispute" if sh.disputed else "Shortage",
+                "url": reverse("dashboard:shortage", args=[sh.pk]),
+                "trip": sh.trip,
+                "summary": f"{sh.chargeable:,} L · ZMW {sh.calculated_deduction:,.2f}",
+                "detail": sh.dispute_reason if sh.disputed else "Driver accepted and signed",
+                "time": sh.waiting_since(),
             }
         )
     return sorted(items, key=lambda i: i["time"])
@@ -90,13 +102,33 @@ def _done():
                 "time": o.decided_at,
             }
         )
+    authorised = SignOff.objects.filter(
+        form_type="shortage", step="authorised", server_time__gte=since
+    ).order_by("-server_time")
+    for so in authorised:
+        sh = (
+            Shortage.objects.select_related("trip__truck", "trip__driver")
+            .filter(pk=so.form_id)
+            .first()
+        )
+        if sh is None:
+            continue
+        items.append(
+            {
+                "kind": "Shortage",
+                "url": reverse("dashboard:shortage", args=[sh.pk]),
+                "trip": sh.trip,
+                "summary": f"{sh.status} by {so.signer_name}",
+                "detail": sh.resolution_note,
+                "time": so.server_time,
+            }
+        )
     return sorted(items, key=lambda i: i["time"], reverse=True)
 
 
 @dashboard_login_required
 def approvals(request):
-    """The manager's queue: petty cash vouchers and briefing overrides. Shortage disputes join in
-    Stage 5."""
+    """The manager queue: petty cash vouchers, briefing overrides, shortages (and disputes)."""
     tab = "done" if request.GET.get("tab") == "done" else "waiting"
     waiting = _waiting()
     return render(
@@ -279,4 +311,71 @@ def override_decide(request, pk):
     override.decided_by = request.user  # the manager's own account, never the officer's
     override.decided_at = timezone.now()
     override.save()
+    return redirect("dashboard:approvals")
+
+
+# --- shortages and disputes --------------------------------------------------------------------
+
+
+def _shortage_context(request, shortage, error=""):
+    step = engine.next_step(shortage)
+    return {
+        "shortage": shortage,
+        "trip": shortage.trip,
+        "declaration": shortage.declaration_text() if shortage.chargeable else "",
+        "driver_signoff": engine.active_signoffs(shortage).filter(step="driver").first(),
+        "authorised": engine.active_signoffs(shortage).filter(step="authorised").first(),
+        "open": step is not None and step.name == "authorised",
+        "can_decide": _can_decide(request.user),
+        "error": error,
+    }
+
+
+def _shortage_page(request, shortage, error="", status=200):
+    return render(
+        request,
+        "dashboard/approvals/shortage.html",
+        _shortage_context(request, shortage, error),
+        status=status,
+    )
+
+
+def _get_shortage(pk):
+    return get_object_or_404(
+        Shortage.objects.select_related(
+            "trip__truck", "trip__driver", "trip__product", "trip__offload_point"
+        ),
+        pk=pk,
+    )
+
+
+@dashboard_login_required
+def shortage_detail(request, pk):
+    return _shortage_page(request, _get_shortage(pk))
+
+
+@dashboard_login_required
+@require_POST
+def shortage_decide(request, pk):
+    """Authorise a shortage the driver signed, or uphold / waive one the driver disputed."""
+    shortage = _get_shortage(pk)
+    if not _can_decide(request.user):
+        return _shortage_page(request, shortage, "Only the ops manager can decide this.", 403)
+    step = engine.next_step(shortage)
+    if step is None or step.name != "authorised":
+        return _shortage_page(request, shortage, "This shortage is no longer waiting.", 409)
+    pin = request.POST.get("pin", "")
+    try:
+        if shortage.disputed:
+            action = request.POST.get("action")
+            if action not in (Shortage.UPHELD, Shortage.WAIVED):
+                return _shortage_page(request, shortage, "Choose uphold or waive.", 400)
+            shortage.resolve(request.user, action, request.POST.get("note", ""), pin)
+        else:
+            engine.sign(
+                shortage, "authorised", signer_user=request.user, pin=pin, device_label="Dashboard"
+            )
+    except engine.SignOffRefused as refusal:
+        shortage = _get_shortage(pk)  # a refused PIN leaves nothing behind
+        return _shortage_page(request, shortage, str(refusal), 400)
     return redirect("dashboard:approvals")

@@ -1,0 +1,8 @@
+{% extends "tablet/trip_base.html" %}
+{% block trip_content %}
+<div hx-get="{% url 'shortage-body' trip.pk %}" hx-trigger="signoff-done from:body"
+     hx-target="#shortage" hx-swap="outerHTML"></div>
+<div hx-sync="this:queue all">
+{% include "tablet/_shortage_body.html" %}
+</div>
+{% endblock %}
