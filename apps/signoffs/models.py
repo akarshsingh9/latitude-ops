@@ -50,6 +50,10 @@ class SignOff(models.Model):
     def __str__(self):
         return f"{self.form_type}#{self.form_id} v{self.form_version} {self.step}"
 
+    @property
+    def role_label(self):
+        return self.role.replace("_", " ").capitalize()
+
 
 class SignOffCancellation(models.Model):
     """Marks a sign-off as no longer valid (its form was edited). Insert-only."""
@@ -111,6 +115,17 @@ class SignableForm(models.Model):
 
     def signoff_summary(self):
         return str(self)
+
+    def signing_blocked(self, step_name):
+        """A reason this step can't be signed yet ("" = fine). Checked by engine.sign()."""
+        return ""
+
+    def after_signoff(self, signoff):
+        """Called inside engine.sign()'s transaction once the sign-off row exists."""
+
+    def signature_signer_name(self, step_name):
+        """Name printed for a drawn-signature step (the driver), taken from the form, not typed."""
+        return ""
 
     def _cancel_signoffs_if_edited(self):
         if self._state.adding:

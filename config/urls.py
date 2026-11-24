@@ -12,7 +12,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.accounts.urls")),
     path("", include("apps.signoffs.urls")),
-    path("", views.tablet_home),
+    path("", include("apps.briefing.urls")),
+    path("", include("apps.trips.urls")),
 ]
 
 if settings.DEBUG and "tests.signable" in settings.INSTALLED_APPS:

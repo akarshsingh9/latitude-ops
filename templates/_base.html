@@ -1,12 +1,13 @@
-{% load static %}<!doctype html>
+{% load static assets %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="{% block viewport %}width=device-width, initial-scale=1{% endblock %}">
   <title>{% block title %}Latitude Trucking{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% asset 'css/app.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+  {% block head %}{% endblock %}
 </head>
 <body class="bg-slate-50 text-slate-900 {% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}{% endblock %}

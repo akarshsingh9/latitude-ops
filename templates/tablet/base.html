@@ -1,12 +1,36 @@
 {% extends "_base.html" %}
-{% block viewport %}width=1280, initial-scale=1{% endblock %}
-{% block body_class %}h-[800px] w-[1280px] overflow-hidden{% endblock %}
+{% load static %}
+{% block viewport %}width=device-width, initial-scale=1{% endblock %}
+{% block head %}<script src="{% static 'vendor/signature_pad.min.js' %}"></script>
+<script>
+  // A choice made in the picker pop-up goes back into the form field and closes the pop-up.
+  function pickChoice(button) {
+    var box = document.getElementById("pick-" + button.dataset.field);
+    box.querySelector("input[type=hidden]").value = button.dataset.value;
+    var label = box.querySelector(".pick-label");
+    label.textContent = button.dataset.label;
+    label.classList.remove("text-slate-500");
+    document.getElementById("modal").innerHTML = "";
+  }
+  // Swiping back must show the current state, never the page as it was left: when the browser
+  // restores a page from its back/forward store, fetch it again (a plain GET, so no re-submit).
+  window.addEventListener("pageshow", function (event) {
+    var nav = performance.getEntriesByType("navigation")[0];
+    if (event.persisted || (nav && nav.type === "back_forward")) {
+      window.location.replace(window.location.href);
+    }
+  });
+</script>{% endblock %}
+{% block body_class %}min-h-screen{% endblock %}
 {% block body %}
-<header class="flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
-  <span class="text-lg font-semibold">Latitude Ops</span>
+<header class="sticky top-0 z-30 flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
+  <span class="flex items-center gap-4">
+    <a href="{% url 'tablet-home' %}" class="text-lg font-semibold">Latitude Ops</a>
+    {% block header_extra %}{% endblock %}
+  </span>
   {% if request.tablet %}<span>{{ request.tablet.display_name }}</span>{% endif %}
 </header>
-<main class="h-[calc(800px-3.5rem)] overflow-y-auto p-6">
+<main class="{% block main_class %}p-6{% endblock %}">
   {% block content %}{% endblock %}
 </main>
 <div id="modal"></div>

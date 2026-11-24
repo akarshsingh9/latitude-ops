@@ -1,0 +1,7 @@
+{% extends "tablet/trip_base.html" %}
+{% block trip_content %}
+{# Own element: the sign-off modals fire signoff-done, which reloads the whole body. #}
+<div hx-get="{% url 'briefing-body' trip.pk %}" hx-trigger="signoff-done from:body"
+     hx-target="#briefing" hx-swap="outerHTML"></div>
+{% include "tablet/_briefing_body.html" %}
+{% endblock %}

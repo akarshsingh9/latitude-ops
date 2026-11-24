@@ -69,4 +69,5 @@ register_flow(
         Step("officer", OPS_OFFICER, PIN, label="ops officer"),
         Step("driver", DRIVER, SIGNATURE, label="driver"),
     ],
+    model_label="briefing.Briefing",
 )

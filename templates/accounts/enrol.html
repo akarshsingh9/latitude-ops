@@ -1,7 +1,7 @@
 {% extends "tablet/base.html" %}
 {% block title %}Register tablet · Latitude Trucking{% endblock %}
 {% block content %}
-<form method="post" class="mx-auto mt-24 w-[480px] rounded-2xl bg-white p-8 shadow">
+<form method="post" class="mx-auto mt-24 w-[480px] max-w-[96vw] rounded-2xl bg-white p-8 shadow">
   {% csrf_token %}
   <h1 class="mb-6 text-2xl font-semibold">Register this tablet</h1>
   {% if error %}<p role="alert" class="mb-4 text-red-700">{{ error }}</p>{% endif %}

@@ -1,0 +1,30 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
+  <form class="w-[560px] max-w-[96vw] rounded-2xl bg-white p-6 shadow-xl"
+        hx-post="{% url 'add-entry' field %}" hx-target="#pick-{{ field }}" hx-swap="outerHTML">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-2xl font-semibold">Add {{ label|lower }}</h2>
+      <button type="button" class="h-11 w-11 rounded-lg text-2xl" aria-label="Close" onclick="document.getElementById('modal').innerHTML=''">&times;</button>
+    </div>
+    {% if field == "truck" %}
+      <label class="mb-1 block text-slate-700" for="add_fleet_no">Fleet number</label>
+      <input id="add_fleet_no" name="fleet_no" class="input h-14 text-lg uppercase" autofocus autocomplete="off" required>
+      {% for e in form.fleet_no.errors %}<p class="text-red-700">{{ e }}</p>{% endfor %}
+      <label class="mb-1 mt-3 block text-slate-700" for="add_registration">Registration</label>
+      <input id="add_registration" name="registration" class="input h-14 text-lg uppercase" autocomplete="off">
+    {% else %}
+      <label class="mb-1 block text-slate-700" for="add_name">Name</label>
+      <input id="add_name" name="name" class="input h-14 text-lg" autofocus autocomplete="off" required>
+      {% for e in form.name.errors %}<p class="text-red-700">{{ e }}</p>{% endfor %}
+      {% if field == "offload_point" %}
+        <label class="mb-1 mt-3 block text-slate-700" for="add_kind">Type</label>
+        <select id="add_kind" name="kind" class="input h-14 text-lg">
+          {% for value, text in kinds %}<option value="{{ value }}" {% if value == "private_depot" %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+      {% endif %}
+    {% endif %}
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="btn btn-secondary h-14 px-6 text-lg" onclick="document.getElementById('modal').innerHTML=''">Cancel</button>
+      <button type="submit" class="btn h-14 bg-blue-800 px-6 text-lg">Add</button>
+    </div>
+  </form>
+</div>

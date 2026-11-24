@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+{% block main_width %}max-w-7xl{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Trips</h1>
+{% if to_confirm %}
+<div class="mb-4 flex items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-amber-900">
+  <span>{{ to_confirm }} new entr{{ to_confirm|pluralize:"y,ies" }} added from the tablet need confirming</span>
+  <a href="{% url 'dashboard:to_confirm' %}" class="inline-flex min-h-11 items-center font-medium underline">Settings ›</a>
+</div>
+{% endif %}
+<form method="get" class="mb-4 flex flex-wrap items-end gap-3"
+      hx-get="{% url 'dashboard:trips' %}" hx-trigger="input delay:300ms from:#trip-q, change" hx-target="#trips-table" hx-swap="innerHTML" hx-push-url="true">
+  <label class="text-sm text-slate-600">Search
+    <input id="trip-q" name="q" value="{{ params.q }}" placeholder="Manifest, fleet or driver" class="input w-64"></label>
+  <label class="text-sm text-slate-600">Stage
+    <select name="stage" class="input w-48">
+      <option value="">All stages</option>
+      {% for value, label in stages %}<option value="{{ value }}" {% if params.stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+  <label class="text-sm text-slate-600">From <input type="date" name="from" value="{{ params.from }}" class="input w-44"></label>
+  <label class="text-sm text-slate-600">To <input type="date" name="to" value="{{ params.to }}" class="input w-44"></label>
+</form>
+<div id="trips-table" class="card overflow-x-auto p-0">{% include "dashboard/trips/_table.html" %}</div>
+{% endblock %}

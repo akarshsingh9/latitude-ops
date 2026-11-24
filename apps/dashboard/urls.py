@@ -2,7 +2,7 @@ from django.contrib.auth.views import LoginView
 from django.urls import path
 from django.views.generic import RedirectView
 
-from .views import core, fleet, settings
+from .views import approvals, core, fleet, settings, trips
 
 app_name = "dashboard"
 
@@ -16,8 +16,11 @@ urlpatterns = [
         name="login",
     ),
     path("logout/", core.logout_view, name="logout"),
-    path("trips/", core.placeholder, {"title": "Trips"}, name="trips"),
-    path("approvals/", core.placeholder, {"title": "Approvals"}, name="approvals"),
+    path("trips/", trips.trips, name="trips"),
+    path("approvals/", approvals.approvals, name="approvals"),
+    path("approvals/badge/", approvals.badge, name="approvals_badge"),
+    path("approvals/overrides/<int:pk>/", approvals.override_detail, name="override"),
+    path("approvals/overrides/<int:pk>/decide/", approvals.override_decide, name="override_decide"),
     # Fleet
     path("fleet/", fleet_home, name="fleet"),
     path("fleet/<slug:kind>/", fleet.fleet_list, name="fleet_list"),

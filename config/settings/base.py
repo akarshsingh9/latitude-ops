@@ -49,12 +49,16 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.dashboard.context.approvals",
             ],
         },
     },
 ]
 
 DATABASES = {"default": env.db("DATABASE_URL")}
+# Reuse connections between requests: opening one costs ~95 ms, which is felt on every tap.
+DATABASES["default"]["CONN_MAX_AGE"] = 60
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "/dashboard/login/"

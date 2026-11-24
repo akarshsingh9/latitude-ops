@@ -101,12 +101,16 @@ def sign(
         image = _check_pin_signer(step, signer_user, pin)
         name, role = signer_user.get_full_name() or signer_user.username, signer_user.role
     else:
+        signer_name = form.signature_signer_name(step.name) or signer_name
         image = _check_driver_signature(signer_name, signature_png)
         name, role = signer_name.strip(), step.role
 
     with transaction.atomic():
         locked = type(form).objects.select_for_update().get(pk=form.pk)
         _check_order(locked, flow, step, signer_user)
+        blocked = locked.signing_blocked(step.name)
+        if blocked:
+            raise SignOffRefused(blocked)
         sha = fingerprint(locked.canonical_content())
         FormVersion.objects.get_or_create(
             form_type=locked.FORM_TYPE,
@@ -114,7 +118,7 @@ def sign(
             version=locked.version,
             defaults={"content": _json_safe(locked.canonical_content()), "content_sha256": sha},
         )
-        return SignOff.objects.create(
+        signoff = SignOff.objects.create(
             form_type=locked.FORM_TYPE,
             form_id=locked.pk,
             form_version=locked.version,
@@ -128,6 +132,8 @@ def sign(
             content_sha256=sha,
             signature_image=image,
         )
+        locked.after_signoff(signoff)
+        return signoff
 
 
 def _check_pin_signer(step, user, pin):

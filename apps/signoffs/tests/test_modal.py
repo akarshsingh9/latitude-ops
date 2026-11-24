@@ -70,3 +70,15 @@ def test_unknown_form_or_step_is_404(tablet_client, voucher):
     assert tablet_client.get(url(voucher, "nope")).status_code == 404
     bad = reverse("signoff-modal", args=["nothing", 1, "prepared"])
     assert tablet_client.get(bad).status_code == 404
+
+
+def test_tablet_still_picks_a_signer_when_the_browser_is_logged_in_to_the_dashboard(
+    tablet_client, voucher, officer, manager
+):
+    tablet_client.force_login(manager)  # same browser: device cookie + dashboard session
+    html = tablet_client.get(url(voucher, "prepared")).content.decode()
+    assert "<select" in html and f'value="{officer.pk}"' in html
+    response = tablet_client.post(url(voucher, "prepared"), {"signer": officer.pk, "pin": "1234"})
+    assert response["HX-Trigger"] == "signoff-done"
+    so = engine.active_signoffs(voucher).get(step="prepared")
+    assert so.signer_user == officer and so.device_label != "Dashboard"

@@ -47,7 +47,8 @@ Wireframes (exported images): docs/wireframes/
 - Use the server's clock, never the tablet's, for anything recorded.
 - The tablet stays signed in as a registered device. Never add login/logout steps to tablet flows;
   identity comes from "who is signing" + PIN at each sign-off.
-- Tablet UI: 1280×800 landscape, touch targets ≥ 44px, no hover-only controls.
+- Tablet UI: designed for 1280×800 landscape and must also work rotated to portrait (viewport `device-width`,
+  no fixed-size page box; side-by-side layouts use `lg:` so they stack in portrait). Touch targets ≥ 44px, no hover-only controls.
 - Keep tablet screens short: no explanatory paragraphs or subtitles.
 
 ## How to work here

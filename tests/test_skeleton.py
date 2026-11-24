@@ -29,14 +29,13 @@ def test_pdf_test_renders_pdf_for_staff(client):
 
 
 @pytest.mark.django_db
-def test_tablet_placeholder_loads_assets_and_csrf_header(tablet_client):
+def test_tablet_home_loads_assets_and_csrf_header(tablet_client):
     html = tablet_client.get("/").content.decode()
-    assert "css/app.css" in html
+    assert "css/app.css?v=" in html  # versioned, so a tablet never keeps a stale stylesheet
     assert "vendor/htmx.min.js" in html
     assert "vendor/alpine.min.js" in html
     assert "X-CSRFToken" in html
-    # The HTMX button swaps into this element, so it must be on the page.
-    assert 'id="ping-result"' in html
+    assert 'id="modal"' in html  # sign-off modals swap into this
 
 
 @pytest.mark.django_db
@@ -49,8 +48,12 @@ def test_dashboard_home_loads_assets_and_csrf_header(dashboard_client):
 
 
 @pytest.mark.django_db
-def test_tablet_viewport_is_1280_wide(tablet_client):
-    assert "width=1280" in tablet_client.get("/").content.decode()
+def test_tablet_layout_follows_the_screen_in_both_orientations(tablet_client):
+    html = tablet_client.get("/").content.decode()
+    # Device-width, so landscape (1280) is as designed and portrait is not zoomed out;
+    # no fixed 800px-tall box that would cut the page off when the tablet is rotated.
+    assert "width=device-width" in html and "width=1280" not in html
+    assert "h-[800px]" not in html and "w-[1280px]" not in html
 
 
 def test_ping_returns_htmx_fragment_only(client):

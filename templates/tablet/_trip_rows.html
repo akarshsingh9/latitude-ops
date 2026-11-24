@@ -1,0 +1,16 @@
+{% for trip in trips %}
+<tr class="border-t border-slate-200">
+  <td class="td whitespace-nowrap font-semibold">{{ trip.truck.fleet_no }}</td>
+  <td class="td whitespace-nowrap font-semibold">{{ trip.manifest_no }}</td>
+  <td class="td">{{ trip.driver.name }}</td>
+  <td class="td hidden lg:table-cell">{{ trip.route.name }}</td>
+  <td class="td"><span class="pill whitespace-nowrap {% if trip.stage == 'briefing' %}ring-1 ring-slate-300 bg-white{% else %}bg-blue-50 text-blue-800{% endif %}">{{ trip.get_stage_display }}</span></td>
+  <td class="td hidden text-slate-700 lg:table-cell">{{ trip.next_action|default:"—" }}</td>
+  <td class="td whitespace-nowrap text-right">
+    {% if trip.is_signed %}<button type="button" class="btn btn-secondary mr-2 px-4" data-url="{% url 'briefing-unlock' trip.pk %}" data-label="{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}" onclick="askEdit(this)">Edit signed<span class="hidden lg:inline">&nbsp;form</span></button>{% endif %}
+    <a href="{% url 'briefing' trip.pk %}" class="btn btn-secondary">Open</a>
+  </td>
+</tr>
+{% empty %}
+<tr><td class="td py-8 text-center text-slate-500" colspan="7">No trips</td></tr>
+{% endfor %}

@@ -9,8 +9,6 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
-from apps.accounts.decorators import tablet_required
-
 
 @require_safe
 def health(request):
@@ -39,11 +37,6 @@ def pdf_test(request):
     response = HttpResponse(pdf, content_type="application/pdf")
     response["Content-Disposition"] = 'inline; filename="pdf-test.pdf"'
     return response
-
-
-@tablet_required
-def tablet_home(request):
-    return render(request, "tablet/home.html")
 
 
 def ping(request):
