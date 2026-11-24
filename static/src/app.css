@@ -4,7 +4,15 @@
 
 html {
   touch-action: manipulation;
+  /* Everything is in rem, so one fluid root size scales the whole UI with the screen:
+     about 15px on a rotated-to-portrait tablet, 16px at 1280 wide, never above 17px. */
+  font-size: clamp(15px, 0.6vw + 8px, 17px);
+  -webkit-text-size-adjust: 100%;
 }
+
+/* Touch targets stay at least 44 CSS px however small the root size gets. */
+.min-h-11 { min-height: max(2.75rem, 44px); }
+.min-w-11 { min-width: max(2.75rem, 44px); }
 
 .htmx-request {
   opacity: 0.6;

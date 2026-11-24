@@ -2,7 +2,7 @@
 <div id="pick-{{ p.field }}">
   <label class="mb-1 block text-slate-700">{{ p.label }}</label>
   <input type="hidden" name="{{ p.field }}" value="{{ p.selected }}">
-  <button type="button" class="input flex h-14 items-center justify-between text-left text-lg"
+  <button type="button" class="input flex h-12 items-center justify-between text-left text-base"
           hx-get="{% url 'pick' p.field %}" hx-include="#pick-{{ p.field }} input[type=hidden]" hx-target="#modal">
     <span class="pick-label {% if not p.selected_label %}text-slate-500{% endif %}">{{ p.selected_label|default:"Choose" }}</span>
     <span aria-hidden="true" class="text-slate-500">▾</span>
