@@ -76,3 +76,37 @@ def dashboard_user(make_user):
 def dashboard_client(client, dashboard_user):
     client.force_login(dashboard_user)
     return client
+
+
+@pytest.fixture
+def make_trip(db):
+    from apps.catalog.models import Customer, LoadingTerminal, OffloadPoint, Product, Route
+    from apps.fleet.models import Driver, Trailer, Truck
+    from apps.trips.forms import TripForm
+
+    counter = {"n": 0}
+
+    def make(manifest="F26795", **overrides):
+        counter["n"] += 1
+        n = counter["n"]
+        truck = Truck.objects.create(fleet_no=f"LT{100 + n}", registration=f"CAM{2000 + n}ZM")
+        tanker = Trailer.objects.create(fleet_no=f"LTF{n:03}", registration=f"CAM{3000 + n}ZM")
+        driver = Driver.objects.create(name=f"Driver {n}", phones=["+260966063505"])
+        data = {
+            "manifest_no": manifest,
+            "truck": truck.pk,
+            "trailer_choice": f"trailer:{tanker.pk}",
+            "driver": driver.pk,
+            "route": Route.objects.get(name="DAR - ZAMBIA").pk,
+            "loading_terminal": LoadingTerminal.objects.get_or_create(name="Mount Meru")[0].pk,
+            "customer": Customer.objects.get_or_create(name="Uno Energies")[0].pk,
+            "offload_point": OffloadPoint.objects.get_or_create(name="Ashrami depot")[0].pk,
+            "product": Product.objects.filter(name__icontains="diesel").first().pk,
+            "litres_ordered": 39000,
+            **overrides,
+        }
+        form = TripForm(data)
+        assert form.is_valid(), form.errors
+        return form.save()
+
+    return make

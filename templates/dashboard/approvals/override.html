@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<a href="{% url 'dashboard:approvals' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Approvals</a>
+<h1 class="mb-4 text-2xl font-semibold">Briefing override · {{ override.doc_name }}</h1>
+<div class="card mb-4 space-y-1">
+  <div><b>{{ trip.truck.fleet_no }}</b> · {{ trip.manifest_no }} · {{ trip.driver.name }}</div>
+  <div class="text-slate-600">{{ trip.route.name }}</div>
+  <div class="pt-2 text-slate-600">{{ override.doc_name }} is marked <b class="text-orange-700">Expired</b>. Reason from the ops officer:</div>
+  <div class="text-lg">{{ override.reason }}</div>
+  <div class="text-sm text-slate-500">Asked {{ override.requested_at|date:"d M H:i" }}{% if override.tablet %} on {{ override.tablet.display_name }}{% endif %}</div>
+</div>
+{% if error %}<p role="alert" class="mb-3 font-medium text-red-700">{{ error }}</p>{% endif %}
+{% if not open %}
+  <div class="card">
+    {% if override.status == "approved" %}Approved by {{ override.decided_by.get_full_name|default:override.decided_by.username }} · {{ override.decided_at|date:"d M H:i" }}
+    {% elif override.status == "refused" %}Sent back by {{ override.decided_by.get_full_name|default:override.decided_by.username }}: {{ override.decision_note }}
+    {% else %}This item was re-marked, so nothing is waiting.{% endif %}
+  </div>
+{% elif not can_decide %}
+  <div class="card text-slate-600">Only the ops manager can approve or send this back.</div>
+{% else %}
+  <div class="grid gap-4 md:grid-cols-2">
+    <form method="post" action="{% url 'dashboard:override_decide' override.pk %}" class="card space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="approve">
+      <label class="block">Your PIN
+        <input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="input mt-1 max-w-40" required></label>
+      <button class="btn bg-blue-800">Approve</button>
+    </form>
+    <form method="post" action="{% url 'dashboard:override_decide' override.pk %}" class="card space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="send_back">
+      <label class="block">Reason
+        <textarea name="note" rows="2" class="input mt-1" required></textarea></label>
+      <button class="btn btn-secondary">Send back</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

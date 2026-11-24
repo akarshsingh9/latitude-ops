@@ -1,0 +1,19 @@
+<div class="flex min-h-14 items-center justify-between gap-3 border-t border-slate-100 py-1">
+  <div class="min-w-0">
+    <div class="text-lg {% if item.mark == 'expired' %}text-orange-700{% endif %}">{{ item.name }}</div>
+    {% if item.mark == "expired" %}
+      {% if item.override and item.override.status == "pending" %}<div class="text-orange-700">Override requested, waiting for the manager: {{ item.override.reason }}</div>
+      {% elif item.override and item.override.status == "approved" %}<div class="text-blue-800">Override approved by {{ item.override.decided_by.get_full_name|default:item.override.decided_by.username }}: {{ item.override.reason }}</div>
+      {% elif locked %}
+      {% else %}{% if item.override %}<div class="text-red-700">Sent back: {{ item.override.decision_note }}</div>{% endif %}<button class="inline-flex min-h-11 items-center font-medium text-orange-700 underline"
+              hx-get="{% url 'briefing-override' trip.pk item.doc %}" hx-target="#modal">Request override</button>{% endif %}
+    {% endif %}
+  </div>
+  <div class="inline-flex shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-300" role="group">
+    {% for value, text in marks %}
+      <button {% if locked %}disabled{% endif %} class="min-h-11 min-w-16 px-3 text-lg font-medium {% if locked and item.mark != value %}opacity-50{% endif %} {% if item.mark == value %}{% if value == 'valid' %}bg-blue-700 text-white{% elif value == 'expired' %}bg-orange-700 text-white{% else %}bg-slate-600 text-white{% endif %}{% else %}bg-white{% endif %}"
+        hx-post="{% url 'briefing-mark' trip.pk %}" hx-vals='{"doc": "{{ item.doc }}", "mark": "{{ value }}"}'
+        hx-target="#briefing" hx-swap="outerHTML">{{ text }}</button>
+    {% endfor %}
+  </div>
+</div>

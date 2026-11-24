@@ -22,12 +22,15 @@ def set_specimen(user, png_bytes):
     user.save(update_fields=["signature_specimen", "signature_specimen_set_at"])
 
 
-def set_specimen_from_data_url(user, data_url):
-    """Accept what signature_pad's toDataURL() produces."""
+def png_from_data_url(data_url):
+    """Raw PNG bytes from what signature_pad's toDataURL() produces."""
     if not (data_url or "").startswith(DATA_URL_PREFIX):
         raise ValueError("Signature must be a PNG image.")
     try:
-        png = base64.b64decode(data_url[len(DATA_URL_PREFIX) :], validate=True)
+        return base64.b64decode(data_url[len(DATA_URL_PREFIX) :], validate=True)
     except binascii.Error as exc:
         raise ValueError("Signature image is damaged.") from exc
-    set_specimen(user, png)
+
+
+def set_specimen_from_data_url(user, data_url):
+    set_specimen(user, png_from_data_url(data_url))

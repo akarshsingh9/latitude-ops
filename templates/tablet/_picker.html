@@ -1,0 +1,13 @@
+<div id="pick-{{ field }}">
+  <label class="mb-1 block text-slate-700" for="id_{{ field }}">{{ label }}</label>
+  <select id="id_{{ field }}" name="{{ field }}" class="input h-14 text-lg" required>
+    <option value="">Choose</option>
+    {% for group, items in groups %}
+      {% if group %}<optgroup label="{{ group }}">{% endif %}
+      {% for pk, text in items %}<option value="{{ pk }}" {% if selected == pk|stringformat:"s" %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      {% if group %}</optgroup>{% endif %}
+    {% endfor %}
+  </select>
+  <button type="button" class="mt-1 inline-flex min-h-11 items-center font-medium text-blue-800"
+          hx-get="{% url 'add-entry' field %}" hx-target="#modal">+ {{ add_text }}</button>
+</div>

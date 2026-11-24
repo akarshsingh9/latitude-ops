@@ -1,5 +1,27 @@
 {% extends "tablet/base.html" %}
 {% block content %}
-<h1 class="mb-6 text-2xl font-semibold">Home</h1>
-{% include "_smoke.html" %}
+<div class="mb-4 flex items-center justify-between gap-4">
+  <h1 class="text-3xl font-semibold">Open trips</h1>
+  <div class="flex items-center gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search fleet, manifest or driver"
+           class="input w-96" autocomplete="off"
+           hx-get="{% url 'tablet-home' %}" hx-trigger="input changed delay:250ms, search"
+           hx-target="#trip-rows" hx-swap="innerHTML">
+    <a href="{% url 'start-trip' %}" class="btn bg-blue-800 px-6 text-lg">+ New trip</a>
+  </div>
+</div>
+<div class="mb-4 grid grid-cols-4 gap-4">
+  {% for label, count in tiles %}
+  <div class="card"><div class="text-slate-600">{{ label }}</div><div class="text-4xl font-semibold">{{ count }}</div></div>
+  {% endfor %}
+</div>
+<div class="card overflow-hidden p-0">
+  <table class="w-full">
+    <thead class="bg-slate-50"><tr>
+      <th class="th">Fleet</th><th class="th">Manifest</th><th class="th">Driver</th>
+      <th class="th">Route</th><th class="th">Stage</th><th class="th">Next action</th><th class="th"></th>
+    </tr></thead>
+    <tbody id="trip-rows">{% include "tablet/_trip_rows.html" %}</tbody>
+  </table>
+</div>
 {% endblock %}

@@ -1,0 +1,12 @@
+<div id="manifest-check" class="mt-2 flex min-h-11 items-center gap-3">
+  {% if error %}
+    <span class="pill pill-warn text-base">{{ error }}</span>
+  {% elif trip_type %}
+    <span class="pill bg-blue-50 text-base text-blue-800">✓ Trip type {{ trip_type.code }} · {{ trip_type.name }}</span>
+    {% if existing %}
+      <a href="{% url 'briefing' existing.pk %}" class="font-medium text-blue-800 underline">Already used · open {{ existing.manifest_no }}</a>
+    {% else %}
+      <span class="text-slate-600">Not used before</span>
+    {% endif %}
+  {% endif %}
+</div>

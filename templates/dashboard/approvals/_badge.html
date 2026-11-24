@@ -1,0 +1,1 @@
+<span id="approvals-badge" hx-get="{% url 'dashboard:approvals_badge' %}" hx-trigger="every 30s" hx-swap="outerHTML">{% if approvals_count %}<span class="ml-1 inline-flex min-w-6 items-center justify-center rounded-full bg-orange-700 px-2 text-sm font-semibold text-white">{{ approvals_count }}</span>{% endif %}</span>

@@ -3,14 +3,18 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
+from apps.accounts import specimens
+
 from . import engine
-from .flows import PIN
+from .flows import PIN, SIGNATURE
 
 
 @require_http_methods(["GET", "POST"])
 def signoff_modal(request, form_type, form_id, step):
     """The "Signing as + PIN" modal. HTMX swaps it into #modal; on success the modal closes."""
-    on_dashboard = request.user.is_authenticated
+    # A registered tablet always signs by picking a name + PIN, even if the same browser is also
+    # logged in to the dashboard (as in development). Only a non-tablet browser signs as itself.
+    on_dashboard = request.tablet is None and request.user.is_authenticated
     if not on_dashboard and request.tablet is None:
         return HttpResponse(status=403)
 
@@ -72,3 +76,49 @@ def _pick(signers, pk):
         return signers.filter(pk=int(pk)).first()
     except TypeError, ValueError:
         return None
+
+
+@require_http_methods(["GET", "POST"])
+def signature_modal(request, form_type, form_id, step):
+    """Full-screen modal where the driver draws a signature on the tablet (also the payout)."""
+    if request.tablet is None:
+        return HttpResponse(status=403)
+    flow = engine.FLOWS.get(form_type)
+    form = engine.get_form(form_type, form_id)
+    if flow is None or form is None:
+        raise Http404
+    try:
+        flow_step = flow.step(step)
+    except KeyError:
+        raise Http404 from None
+    if flow_step.method != SIGNATURE:
+        raise Http404
+
+    error = ""
+    if request.method == "POST":
+        try:
+            png = specimens.png_from_data_url(request.POST.get("signature", ""))
+            engine.sign(
+                form,
+                step,
+                signature_png=png,
+                tablet=request.tablet,
+                device_label=request.tablet.display_name,
+            )
+        except ValueError:
+            error = "Driver's signature is missing."
+        except engine.SignOffRefused as refusal:
+            error = str(refusal)
+        else:
+            return HttpResponse("", headers={"HX-Trigger": "signoff-done"})
+
+    return render(
+        request,
+        "signoffs/_signature_modal.html",
+        {
+            "step": flow_step,
+            "summary": form.signoff_summary(),
+            "name": form.signature_signer_name(step),
+            "error": error,
+        },
+    )

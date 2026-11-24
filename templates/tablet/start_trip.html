@@ -1,0 +1,70 @@
+{% extends "tablet/base.html" %}
+{% block content %}
+<form method="post" class="card mx-auto max-w-5xl p-6" novalidate>
+  {% csrf_token %}
+  <h1 class="mb-4 text-3xl font-semibold">{% if trip %}Edit trip{% else %}Start a trip{% endif %}</h1>
+
+  <label class="mb-1 block text-slate-700" for="id_manifest_no">Manifest number</label>
+  {% if trip %}
+    <div class="input h-16 text-2xl font-semibold">{{ trip.manifest_no }}</div>
+  {% else %}
+    <input id="id_manifest_no" name="manifest_no" value="{{ form.manifest_no.value|default:'' }}"
+           class="input h-16 text-2xl font-semibold uppercase" autocomplete="off" autocapitalize="characters" autofocus
+           hx-get="{% url 'manifest-check' %}" hx-trigger="input changed delay:250ms"
+           hx-target="#manifest-check" hx-swap="outerHTML">
+    {% if form.manifest_no.errors %}
+      <div id="manifest-check" class="mt-2 flex min-h-11 items-center gap-3">
+        <span class="pill pill-warn text-base">{{ form.manifest_no.errors.0 }}</span>
+        {% if form.existing_trip %}<a href="{% url 'briefing' form.existing_trip.pk %}" class="font-medium text-blue-800 underline">Open {{ form.existing_trip.manifest_no }}</a>{% endif %}
+      </div>
+    {% else %}
+      <div id="manifest-check" class="mt-2 min-h-11"></div>
+    {% endif %}
+  {% endif %}
+
+  <div class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3">
+    {% include "tablet/_picker.html" with field="truck" label=pick_truck.label add_text=pick_truck.add_text groups=pick_truck.groups selected=pick_truck.selected %}
+    <div>
+      <label class="mb-1 block text-slate-700" for="id_trailer_choice">Trailer or interlink set</label>
+      <select id="id_trailer_choice" name="trailer_choice" class="input h-14 text-lg" required>
+        <option value="">Choose</option>
+        {% for value, text in form.fields.trailer_choice.choices %}<option value="{{ value }}" {% if form.trailer_choice.value == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-slate-700" for="id_driver">Driver</label>
+      <select id="id_driver" name="driver" class="input h-14 text-lg" required>
+        <option value="">Choose</option>
+        {% for d in form.fields.driver.queryset %}<option value="{{ d.pk }}" {% if form.driver.value|stringformat:"s" == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-slate-700" for="id_route">Route</label>
+      <select id="id_route" name="route" class="input h-14 text-lg" required>
+        <option value="">Choose</option>
+        {% for r in form.fields.route.queryset %}<option value="{{ r.pk }}" {% if form.route.value|stringformat:"s" == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% include "tablet/_picker.html" with field="loading_terminal" label=pick_loading_terminal.label add_text=pick_loading_terminal.add_text groups=pick_loading_terminal.groups selected=pick_loading_terminal.selected %}
+    {% include "tablet/_picker.html" with field="customer" label=pick_customer.label add_text=pick_customer.add_text groups=pick_customer.groups selected=pick_customer.selected %}
+    {% include "tablet/_picker.html" with field="offload_point" label=pick_offload_point.label add_text=pick_offload_point.add_text groups=pick_offload_point.groups selected=pick_offload_point.selected %}
+    {% include "tablet/_picker.html" with field="product" label=pick_product.label add_text=pick_product.add_text groups=pick_product.groups selected=pick_product.selected %}
+    <div>
+      <label class="mb-1 block text-slate-700" for="id_litres_ordered">Litres ordered</label>
+      <input id="id_litres_ordered" name="litres_ordered" type="number" inputmode="numeric" min="1"
+             value="{{ form.litres_ordered.value|default:'' }}" placeholder="Litres" class="input h-14 text-lg" required>
+    </div>
+  </div>
+
+  {% if form.errors %}
+    <ul class="mt-4 space-y-1 text-red-700" role="alert">
+      {% for field in form %}{% if field.name != "manifest_no" %}{% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}{% endif %}{% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="mt-6 flex justify-end gap-3">
+    <a href="{% if trip %}{% url 'briefing' trip.pk %}{% else %}{% url 'tablet-home' %}{% endif %}" class="btn btn-secondary h-14 px-8 text-lg">Cancel</a>
+    <button type="submit" class="btn h-14 bg-blue-800 px-8 text-lg">{% if trip %}Save changes{% else %}Create trip &amp; start briefing{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

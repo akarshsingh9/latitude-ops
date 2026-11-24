@@ -1,0 +1,16 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60">
+  <form class="w-[560px] rounded-2xl bg-white p-6 shadow-xl"
+        hx-post="{% url 'briefing-override' trip.pk item.doc %}" hx-target="#briefing" hx-swap="outerHTML">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-2xl font-semibold">Override: {{ item.name }}</h2>
+      <button type="button" class="h-11 w-11 rounded-lg text-2xl" aria-label="Close" onclick="document.getElementById('modal').innerHTML=''">&times;</button>
+    </div>
+    <label class="mb-1 block text-slate-700" for="override_reason">Reason</label>
+    <textarea id="override_reason" name="reason" rows="3" class="input text-lg" autofocus>{{ reason }}</textarea>
+    {% if error %}<p role="alert" class="mt-2 text-red-700">{{ error }}</p>{% endif %}
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="btn btn-secondary h-14 px-6 text-lg" onclick="document.getElementById('modal').innerHTML=''">Cancel</button>
+      <button type="submit" class="btn h-14 bg-blue-800 px-6 text-lg">Request override</button>
+    </div>
+  </form>
+</div>

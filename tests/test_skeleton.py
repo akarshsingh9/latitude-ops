@@ -29,14 +29,13 @@ def test_pdf_test_renders_pdf_for_staff(client):
 
 
 @pytest.mark.django_db
-def test_tablet_placeholder_loads_assets_and_csrf_header(tablet_client):
+def test_tablet_home_loads_assets_and_csrf_header(tablet_client):
     html = tablet_client.get("/").content.decode()
     assert "css/app.css" in html
     assert "vendor/htmx.min.js" in html
     assert "vendor/alpine.min.js" in html
     assert "X-CSRFToken" in html
-    # The HTMX button swaps into this element, so it must be on the page.
-    assert 'id="ping-result"' in html
+    assert 'id="modal"' in html  # sign-off modals swap into this
 
 
 @pytest.mark.django_db

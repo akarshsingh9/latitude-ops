@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Approvals</h1>
+<div class="space-y-3">
+  {% for o in overrides %}
+  <a href="{% url 'dashboard:override' o.pk %}" class="card block hover:ring-blue-300">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div class="text-lg font-semibold">Briefing override · {{ o.doc_name }}</div>
+        <div class="text-slate-600">{{ o.briefing.trip.truck.fleet_no }} · {{ o.briefing.trip.manifest_no }} · {{ o.briefing.trip.driver.name }}</div>
+        <div class="mt-1">{{ o.reason }}</div>
+      </div>
+      <div class="text-sm text-slate-500">{{ o.requested_at|date:"d M H:i" }}</div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="card py-8 text-center text-slate-500">Nothing waiting</div>
+  {% endfor %}
+</div>
+{% endblock %}
