@@ -6,6 +6,10 @@ html {
   touch-action: manipulation;
 }
 
+.htmx-request {
+  opacity: 0.6;
+}
+
 [x-cloak] {
   display: none !important;
 }

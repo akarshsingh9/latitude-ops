@@ -146,8 +146,9 @@ def test_editing_a_signed_briefing_cancels_its_signoffs(tablet_client, officer, 
     briefing.sop_explained = True
     briefing.save()
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    engine.sign(briefing, "driver", signature_png=png)
     briefing.refresh_from_db()
-    assert len(engine.active_signoffs(briefing)) == 1
+    assert len(engine.active_signoffs(briefing)) == 2
 
     new_driver = Driver.objects.create(name="Someone Else")
     data = {
@@ -174,7 +175,12 @@ def test_editing_a_signed_briefing_cancels_its_signoffs(tablet_client, officer, 
     assert trip.driver == new_driver and trip.manifest_no == "F26795"
     assert briefing.version == 2
     assert engine.active_signoffs(briefing).count() == 0
-    assert [e["type"] for e in engine.signoff_log(briefing)] == ["signed", "cancelled"]
+    assert [e["type"] for e in engine.signoff_log(briefing)] == [
+        "signed",
+        "signed",
+        "cancelled",
+        "cancelled",
+    ]
 
 
 def test_merging_a_provisional_entry_moves_its_trips(make_trip):

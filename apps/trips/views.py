@@ -123,7 +123,12 @@ def home(request):
     q = request.GET.get("q", "")
     trips = list(find_trips(q).select_related("briefing"))
     for trip in trips:
-        trip.is_locked = trip.briefing.is_locked  # signed: offer "Edit signed form"
+        briefing = trip.briefing
+        # Unlocked for editing but still fully signed means nothing was changed (any change
+        # cancels the signatures), so coming back to All trips locks it again.
+        if briefing.unlocked and briefing.is_signed:
+            briefing.lock()
+        trip.is_signed = briefing.is_signed  # fully signed: offer "Edit signed form"
     context = {
         "trips": trips,
         "q": q,

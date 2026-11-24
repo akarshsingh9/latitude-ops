@@ -128,12 +128,14 @@ def test_override_request_is_recorded_and_shown(tablet_client, make_trip):
     assert "override pending" in page and "Renewal paid" in page
 
 
-def test_signed_briefing_is_locked_until_edit_is_confirmed(tablet_client, make_trip, officer):
+def test_signed_briefing_is_locked_until_edit_is_confirmed(tablet_client, make_trip, officer, png):
     trip = make_trip()
     briefing = trip.briefing
     mark_all(briefing)
     assert not briefing.is_locked  # a draft is always editable
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    assert not briefing.is_locked  # only the officer has signed: still a draft
+    engine.sign(briefing, "driver", signature_png=png)
     page = tablet_client.get(reverse("briefing", args=[trip.pk])).content.decode()
     assert "Signed · locked" in page and "Edit trip details" not in page
     for name, data in (
@@ -146,21 +148,23 @@ def test_signed_briefing_is_locked_until_edit_is_confirmed(tablet_client, make_t
     briefing.refresh_from_db()
     assert briefing.sop_explained and briefing.version == 1
 
-    # All trips offers the edit; the modal asks first, only a POST unlocks
-    assert "Edit signed" in tablet_client.get("/").content.decode()
+    # All trips offers the edit and asks first (in the page itself); only a POST unlocks
+    home = tablet_client.get("/").content.decode()
+    assert "askEdit(this)" in home and "Edit signed briefing?" in home
     unlock = reverse("briefing-unlock", args=[trip.pk])
-    assert "Edit signed briefing?" in tablet_client.get(unlock).content.decode()
+    assert tablet_client.get(unlock).status_code == 405
     briefing.refresh_from_db()
     assert briefing.is_locked
-    assert tablet_client.post(unlock)["HX-Redirect"] == f"/trips/{trip.pk}/briefing/"
+    assert tablet_client.post(unlock)["Location"] == f"/trips/{trip.pk}/briefing/"
     briefing.refresh_from_db()
     assert not briefing.is_locked
 
 
-def test_signing_again_locks_the_form_again(make_trip, officer):
+def test_signing_again_locks_the_form_again(make_trip, officer, png):
     briefing = make_trip().briefing
     mark_all(briefing)
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    engine.sign(briefing, "driver", signature_png=png)
     briefing.unlock()
     briefing.set_mark(briefing.items[0]["doc"], "expired")
     briefing.save()  # first change cancels the sign-offs
@@ -169,5 +173,78 @@ def test_signing_again_locks_the_form_again(make_trip, officer):
     briefing.items[0]["mark"] = "valid"
     briefing.save()
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    engine.sign(briefing, "driver", signature_png=png)
     briefing.refresh_from_db()
     assert not briefing.unlocked and briefing.is_locked
+
+
+def test_unlocked_but_unchanged_is_locked_again_on_all_trips(
+    tablet_client, make_trip, officer, png
+):
+    trip = make_trip()
+    briefing = trip.briefing
+    mark_all(briefing)
+    engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    engine.sign(briefing, "driver", signature_png=png)
+    tablet_client.post(reverse("briefing-unlock", args=[trip.pk]))
+    briefing.refresh_from_db()
+    assert not briefing.is_locked  # unlocked: it can be edited now
+
+    # Nothing changed; going back to All trips: the button is still there and the form is locked
+    assert "askEdit(this)" in tablet_client.get("/").content.decode()  # the button
+    briefing.refresh_from_db()
+    assert briefing.is_locked and briefing.version == 1
+    assert engine.active_signoffs(briefing).count() == 2  # the signatures were never cancelled
+    page = tablet_client.get(reverse("briefing", args=[trip.pk])).content.decode()
+    assert "Signed · locked" in page
+
+
+def test_unlocked_and_changed_is_not_locked_again(tablet_client, make_trip, officer, png):
+    trip = make_trip()
+    briefing = trip.briefing
+    mark_all(briefing)
+    engine.sign(briefing, "officer", signer_user=officer, pin="1234")
+    engine.sign(briefing, "driver", signature_png=png)
+    tablet_client.post(reverse("briefing-unlock", args=[trip.pk]))
+    tablet_client.post(
+        reverse("briefing-mark", args=[trip.pk]),
+        {"doc": briefing.items[0]["doc"], "mark": "expired"},
+    )
+    briefing.refresh_from_db()
+    assert briefing.version == 2 and engine.active_signoffs(briefing).count() == 0
+    tablet_client.get("/")  # a draft again: editable, no Edit signed button for it
+    briefing.refresh_from_db()
+    assert not briefing.is_locked
+    assert "askEdit(this)" not in tablet_client.get("/").content.decode()
+
+
+def test_drafts_are_never_locked_and_have_no_edit_signed_button(tablet_client, make_trip, officer):
+    trip = make_trip()
+    briefing = trip.briefing
+    assert not briefing.is_locked and "askEdit(this)" not in tablet_client.get("/").content.decode()
+    mark_all(briefing)
+    engine.sign(briefing, "officer", signer_user=officer, pin="1234")  # officer only: still a draft
+    briefing.refresh_from_db()
+    assert not briefing.is_locked
+    assert "askEdit(this)" not in tablet_client.get("/").content.decode()
+    # ...so the marks can still be changed (this cancels the officer's signature)
+    tablet_client.post(
+        reverse("briefing-mark", args=[trip.pk]),
+        {"doc": briefing.items[0]["doc"], "mark": "expired"},
+    )
+    briefing.refresh_from_db()
+    assert briefing.items[0]["mark"] == "expired" and briefing.version == 2
+
+
+def test_tablet_pages_are_not_cached_so_swiping_back_shows_the_current_state(
+    tablet_client, make_trip
+):
+    trip = make_trip()
+    for url in ("/", reverse("briefing", args=[trip.pk]), reverse("start-trip")):
+        cache = tablet_client.get(url)["Cache-Control"]
+        assert "no-store" in cache and "no-cache" in cache
+
+
+def test_tablet_pages_reload_themselves_when_restored_by_swiping_back(tablet_client):
+    html = tablet_client.get("/").content.decode()
+    assert "pageshow" in html and "back_forward" in html and "event.persisted" in html

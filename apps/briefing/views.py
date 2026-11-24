@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.accounts.decorators import tablet_required
@@ -129,11 +129,9 @@ def override(request, trip_id, doc_id):
 
 
 @tablet_required
-@require_http_methods(["GET", "POST"])
+@require_POST
 def unlock(request, trip_id):
-    """All trips > Edit signed form: confirm, then the briefing can be changed."""
+    """All trips > Edit signed form, after the officer confirmed in the pop-up there."""
     trip, form = _briefing(trip_id)
-    if request.method == "POST":
-        form.unlock()
-        return HttpResponse("", headers={"HX-Redirect": f"/trips/{trip.pk}/briefing/"})
-    return render(request, "tablet/_unlock_modal.html", {"trip": trip})
+    form.unlock()
+    return redirect("briefing", trip_id=trip.pk)

@@ -64,14 +64,26 @@ class Briefing(SignableForm):
         return [i for i in self.items if i["mark"] == EXPIRED]
 
     @property
+    def is_signed(self):
+        """Every step has signed. A draft (nothing signed, or only the officer) is not signed."""
+        return engine.next_step(self) is None
+
+    @property
     def is_locked(self):
-        """Signed forms are read-only until the officer confirms an edit from All trips."""
-        return not self.unlocked and engine.active_signoffs(self).exists()
+        """A fully signed form is read-only until the officer confirms an edit from All trips.
+        Drafts are never locked."""
+        return not self.unlocked and self.is_signed
 
     def unlock(self):
-        if engine.active_signoffs(self).exists():
+        if self.is_signed:
             self.unlocked = True
             super().save(update_fields=["unlocked"])  # not an edit of the form's content
+
+    def lock(self):
+        """Back to read-only without changing anything: the signatures stay as they were."""
+        if self.unlocked:
+            self.unlocked = False
+            super().save(update_fields=["unlocked"])
 
     def pending_overrides(self):
         return self.overrides.filter(status=BriefingOverride.Status.PENDING)
