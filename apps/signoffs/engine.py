@@ -176,3 +176,20 @@ def _check_order(form, flow, step, signer_user):
 
 def _json_safe(content):
     return json.loads(canonical_json(content))
+
+
+def cancel_signoffs(form, reason):
+    """Cancel every active sign-off on the form and start a new version (e.g. the manager sends a
+    voucher back). Adds cancellation rows only: no sign-off is updated or deleted."""
+    with transaction.atomic():
+        locked = type(form).objects.select_for_update().get(pk=form.pk)
+        signed = list(active_signoffs(locked))
+        if not signed:
+            return
+        new_version = locked.version + 1
+        SignOffCancellation.objects.bulk_create(
+            SignOffCancellation(signoff=so, reason=reason[:200], new_version=new_version)
+            for so in signed
+        )
+        type(form).objects.filter(pk=form.pk).update(version=new_version)
+        form.version = new_version

@@ -1,8 +1,14 @@
 <div id="briefing">
+  {% if waiting_for_manager or overrides_pending %}
+  {# An override is with the manager: pick up the decision without going back to All trips (not while typing). #}
+  <div hx-get="{% url 'briefing-body' trip.pk %}" hx-trigger="every 8s [!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)]"
+       hx-target="#briefing" hx-swap="outerHTML" hx-sync="this:drop"></div>
+  {% endif %}
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-2xl font-semibold">Briefing</h1>
     <div class="flex items-center gap-2">
-      {% if locked %}<span class="pill bg-blue-50 text-base text-blue-800">Signed · locked</span>{% endif %}
+      {% if locked %}<span class="pill bg-blue-50 text-base text-blue-800">Signed · locked</span>
+        <button type="button" class="btn btn-secondary px-4" data-url="{% url 'briefing-unlock' trip.pk %}" data-label="{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}" onclick="askEdit(this)">Edit</button>{% endif %}
       {% if expired_count %}
         <span class="pill pill-warn text-base">{{ expired_count }} expired{% if overrides_needed %} · override needed{% elif overrides_pending %} · override pending{% else %} · override approved{% endif %}</span>
       {% endif %}
@@ -51,7 +57,9 @@
                   hx-get="{% url 'signature-modal' 'briefing' briefing.pk next_step.name %}" hx-target="#modal">Driver signs</button>
         {% endif %}
       {% else %}
+        {% if waiting_for_manager %}<span class="text-amber-800">Waiting for the ops manager's override</span>
         <span class="btn h-12 bg-slate-300 px-6 text-base text-slate-600" aria-disabled="true">Continue to petty cash</span>
+        {% else %}<a href="{% url 'petty-cash' trip.pk %}" class="btn h-12 bg-blue-800 px-6 text-base">Continue to petty cash</a>{% endif %}
       {% endif %}
     </div>
   </div>

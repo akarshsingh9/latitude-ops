@@ -62,6 +62,7 @@ register_flow(
         Step("paid_driver", DRIVER, SIGNATURE, label="driver"),
         Step("paid_officer", OPS_OFFICER, PIN, label="paying officer"),
     ],
+    model_label="pettycash.Voucher",
 )
 register_flow(
     "briefing",

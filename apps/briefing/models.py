@@ -111,12 +111,42 @@ class Briefing(SignableForm):
         trip = self.trip
         return f"Briefing · {trip.truck.fleet_no} · {trip.manifest_no} · {trip.driver.name}"
 
+    def without_override_request(self):
+        """Expired items nobody has asked the manager about yet (or whose request was refused)."""
+        missing = []
+        for item in self.expired:
+            last = self.overrides.filter(doc_id=item["doc"]).last()
+            if last is None or last.status == BriefingOverride.Status.REFUSED:
+                missing.append(item)
+        return missing
+
+    def unapproved_expired(self):
+        """Expired items the ops manager hasn't approved an override for (SPEC 5)."""
+        missing = []
+        for item in self.expired:
+            last = self.overrides.filter(doc_id=item["doc"]).last()
+            if last is None or last.status != BriefingOverride.Status.APPROVED:
+                missing.append(item)
+        return missing
+
+    def sent_back(self):
+        """(manager, note) while an Expired item's override was refused and not yet approved."""
+        found = None
+        for item in self.expired:
+            requests = list(self.overrides.filter(doc_id=item["doc"]).select_related("decided_by"))
+            refused = [o for o in requests if o.status == BriefingOverride.Status.REFUSED]
+            if refused and requests[-1].status != BriefingOverride.Status.APPROVED:
+                found = refused[-1]
+        return (found.decided_by, found.decision_note) if found else None
+
     def signing_blocked(self, step_name):
         if step_name == "officer":
             if self.unmarked:
                 return "Mark every document Valid, Expired or N/A first."
             if not self.sop_explained:
                 return "Tick that the cargo loading / offloading SOP was explained."
+        if step_name in ("officer", "driver") and self.without_override_request():
+            return "Request an override for each Expired document first."
         return ""
 
     def signature_signer_name(self, step_name):

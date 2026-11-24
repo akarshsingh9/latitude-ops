@@ -44,18 +44,27 @@ def filtered_trips(params):
 
 
 def last_signoffs(trips):
-    """{trip id: latest active SignOff}. Only the briefing exists so far; later forms join here."""
-    form_to_trip = {}
+    """{trip id: latest active SignOff} across the briefing and the petty cash voucher."""
+    from apps.pettycash.models import Voucher
+
+    trips = list(trips)
+    owner = {}  # (form_type, form_id) -> trip id
     for trip in trips:
         briefing = getattr(trip, "briefing", None)
         if briefing is not None:
-            form_to_trip[briefing.pk] = trip.pk
+            owner[("briefing", briefing.pk)] = trip.pk
+    for voucher in Voucher.objects.filter(trip__in=trips):
+        owner[("pettycash", voucher.pk)] = voucher.trip_id
     latest = {}
     signoffs = SignOff.objects.filter(
-        form_type="briefing", form_id__in=form_to_trip, cancellation__isnull=True
+        form_type__in=("briefing", "pettycash"),
+        form_id__in={form_id for _, form_id in owner},
+        cancellation__isnull=True,
     ).order_by("server_time")
     for so in signoffs:
-        latest[form_to_trip[so.form_id]] = so
+        trip_id = owner.get((so.form_type, so.form_id))
+        if trip_id is not None:
+            latest[trip_id] = so
     return latest
 
 

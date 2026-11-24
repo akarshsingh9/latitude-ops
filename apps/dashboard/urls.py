@@ -19,6 +19,8 @@ urlpatterns = [
     path("trips/", trips.trips, name="trips"),
     path("approvals/", approvals.approvals, name="approvals"),
     path("approvals/badge/", approvals.badge, name="approvals_badge"),
+    path("approvals/vouchers/<int:pk>/", approvals.voucher_detail, name="voucher"),
+    path("approvals/vouchers/<int:pk>/decide/", approvals.voucher_decide, name="voucher_decide"),
     path("approvals/overrides/<int:pk>/", approvals.override_detail, name="override"),
     path("approvals/overrides/<int:pk>/decide/", approvals.override_decide, name="override_decide"),
     # Fleet

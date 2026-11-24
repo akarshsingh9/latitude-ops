@@ -148,9 +148,8 @@ def test_signed_briefing_is_locked_until_edit_is_confirmed(tablet_client, make_t
     briefing.refresh_from_db()
     assert briefing.sop_explained and briefing.version == 1
 
-    # All trips offers the edit and asks first (in the page itself); only a POST unlocks
-    home = tablet_client.get("/").content.decode()
-    assert "askEdit(this)" in home and "Edit signed briefing?" in home
+    # The briefing page offers the edit and asks first (in the page itself); only a POST unlocks
+    assert "askEdit(this)" in page and "Edit signed briefing?" in page
     unlock = reverse("briefing-unlock", args=[trip.pk])
     assert tablet_client.get(unlock).status_code == 405
     briefing.refresh_from_db()
@@ -190,8 +189,8 @@ def test_unlocked_but_unchanged_is_locked_again_on_all_trips(
     briefing.refresh_from_db()
     assert not briefing.is_locked  # unlocked: it can be edited now
 
-    # Nothing changed; going back to All trips: the button is still there and the form is locked
-    assert "askEdit(this)" in tablet_client.get("/").content.decode()  # the button
+    # Nothing changed; going back to All trips locks the form again
+    tablet_client.get("/")
     briefing.refresh_from_db()
     assert briefing.is_locked and briefing.version == 1
     assert engine.active_signoffs(briefing).count() == 2  # the signatures were never cancelled
@@ -212,21 +211,24 @@ def test_unlocked_and_changed_is_not_locked_again(tablet_client, make_trip, offi
     )
     briefing.refresh_from_db()
     assert briefing.version == 2 and engine.active_signoffs(briefing).count() == 0
-    tablet_client.get("/")  # a draft again: editable, no Edit signed button for it
+    tablet_client.get("/")  # a draft again: editable, no Edit button for it
     briefing.refresh_from_db()
     assert not briefing.is_locked
-    assert "askEdit(this)" not in tablet_client.get("/").content.decode()
+    page = tablet_client.get(reverse("briefing", args=[trip.pk])).content.decode()
+    assert 'onclick="askEdit(this)"' not in page
 
 
-def test_drafts_are_never_locked_and_have_no_edit_signed_button(tablet_client, make_trip, officer):
+def test_drafts_are_never_locked_and_have_no_edit_button(tablet_client, make_trip, officer):
     trip = make_trip()
     briefing = trip.briefing
-    assert not briefing.is_locked and "askEdit(this)" not in tablet_client.get("/").content.decode()
+    url = reverse("briefing", args=[trip.pk])
+    assert not briefing.is_locked
+    assert 'onclick="askEdit(this)"' not in tablet_client.get(url).content.decode()
     mark_all(briefing)
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")  # officer only: still a draft
     briefing.refresh_from_db()
     assert not briefing.is_locked
-    assert "askEdit(this)" not in tablet_client.get("/").content.decode()
+    assert 'onclick="askEdit(this)"' not in tablet_client.get(url).content.decode()
     # ...so the marks can still be changed (this cancels the officer's signature)
     tablet_client.post(
         reverse("briefing-mark", args=[trip.pk]),
