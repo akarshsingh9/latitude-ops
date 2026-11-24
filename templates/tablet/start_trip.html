@@ -1,15 +1,15 @@
 {% extends "tablet/base.html" %}
 {% block content %}
-<form method="post" class="card mx-auto max-w-5xl p-6" novalidate>
+<form method="post" class="card mx-auto max-w-5xl p-4 lg:p-6" novalidate>
   {% csrf_token %}
-  <h1 class="mb-4 text-3xl font-semibold">{% if trip %}Edit trip{% else %}Start a trip{% endif %}</h1>
+  <h1 class="mb-4 text-2xl font-semibold">{% if trip %}Edit trip{% else %}Start a trip{% endif %}</h1>
 
   <label class="mb-1 block text-slate-700" for="id_manifest_no">Manifest number</label>
   {% if trip %}
-    <div class="input h-16 text-2xl font-semibold">{{ trip.manifest_no }}</div>
+    <div class="input h-14 text-xl font-semibold">{{ trip.manifest_no }}</div>
   {% else %}
     <input id="id_manifest_no" name="manifest_no" value="{{ form.manifest_no.value|default:'' }}"
-           class="input h-16 text-2xl font-semibold uppercase" autocomplete="off" autocapitalize="characters" autofocus
+           class="input h-14 text-xl font-semibold uppercase" autocomplete="off" autocapitalize="characters" autofocus
            hx-get="{% url 'manifest-check' %}" hx-trigger="input changed delay:250ms"
            hx-target="#manifest-check" hx-swap="outerHTML">
     {% if form.manifest_no.errors %}
@@ -22,7 +22,7 @@
     {% endif %}
   {% endif %}
 
-  <div class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3">
+  <div class="mt-2 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
     {% include "tablet/_picker.html" with p=pick_truck %}
     {% include "tablet/_picker.html" with p=pick_trailer_choice %}
     {% include "tablet/_picker.html" with p=pick_driver %}
@@ -34,7 +34,7 @@
     <div>
       <label class="mb-1 block text-slate-700" for="id_litres_ordered">Litres ordered</label>
       <input id="id_litres_ordered" name="litres_ordered" type="number" inputmode="numeric" min="1"
-             value="{{ form.litres_ordered.value|default:'' }}" placeholder="Litres" class="input h-14 text-lg" required>
+             value="{{ form.litres_ordered.value|default:'' }}" placeholder="Litres" class="input h-12 text-base" required>
     </div>
   </div>
 
@@ -45,8 +45,8 @@
   {% endif %}
 
   <div class="mt-6 flex justify-end gap-3">
-    <a href="{% if trip %}{% url 'briefing' trip.pk %}{% else %}{% url 'tablet-home' %}{% endif %}" class="btn btn-secondary h-14 px-8 text-lg">Cancel</a>
-    <button type="submit" class="btn h-14 bg-blue-800 px-8 text-lg">{% if trip %}Save changes{% else %}Create trip &amp; start briefing{% endif %}</button>
+    <a href="{% if trip %}{% url 'briefing' trip.pk %}{% else %}{% url 'tablet-home' %}{% endif %}" class="btn btn-secondary h-12 px-8 text-base">Cancel</a>
+    <button type="submit" class="btn h-12 bg-blue-800 px-8 text-base">{% if trip %}Save changes{% else %}Create trip &amp; start briefing{% endif %}</button>
   </div>
 </form>
 {% endblock %}
