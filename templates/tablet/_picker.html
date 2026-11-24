@@ -1,13 +1,48 @@
-<div id="pick-{{ field }}">
-  <label class="mb-1 block text-slate-700" for="id_{{ field }}">{{ label }}</label>
-  <select id="id_{{ field }}" name="{{ field }}" class="input h-14 text-lg" required>
-    <option value="">Choose</option>
-    {% for group, items in groups %}
-      {% if group %}<optgroup label="{{ group }}">{% endif %}
-      {% for pk, text in items %}<option value="{{ pk }}" {% if selected == pk|stringformat:"s" %}selected{% endif %}>{{ text }}</option>{% endfor %}
-      {% if group %}</optgroup>{% endif %}
-    {% endfor %}
-  </select>
+{# A tap-to-open list with search, in place of a native dropdown (130+ trucks and drivers). #}
+<div id="pick-{{ p.field }}"
+     x-data="{ open: false, q: '', value: '{{ p.selected|escapejs }}', label: '{{ p.selected_label|escapejs }}' }">
+  <label class="mb-1 block text-slate-700">{{ p.label }}</label>
+  <input type="hidden" name="{{ p.field }}" value="{{ p.selected }}" x-model="value">
+  <button type="button" class="input flex h-14 items-center justify-between text-left text-lg"
+          @click="open = true; q = ''; $nextTick(() => $refs.search.focus())">
+    <span x-text="label || 'Choose'" :class="label ? '' : 'text-slate-500'">{{ p.selected_label|default:"Choose" }}</span>
+    <span aria-hidden="true" class="text-slate-500">▾</span>
+  </button>
+  {% if p.add_text %}
   <button type="button" class="mt-1 inline-flex min-h-11 items-center font-medium text-blue-800"
-          hx-get="{% url 'add-entry' field %}" hx-target="#modal">+ {{ add_text }}</button>
+          hx-get="{% url 'add-entry' p.field %}" hx-target="#modal">+ {{ p.add_text }}</button>
+  {% endif %}
+
+  <div x-show="open" x-cloak @keydown.escape.window="open = false"
+       class="fixed inset-0 z-40 flex items-start justify-center bg-slate-900/50 pt-4">
+    <div class="flex max-h-[92vh] w-[640px] max-w-[96vw] flex-col rounded-2xl bg-white shadow-xl" @click.outside="open = false">
+      <div class="flex items-center justify-between px-5 pt-4">
+        <h2 class="text-2xl font-semibold">{{ p.label }}</h2>
+        <button type="button" class="h-11 w-11 rounded-lg text-2xl" aria-label="Close" @click="open = false">&times;</button>
+      </div>
+      <div class="px-5 py-3">
+        <input x-ref="search" x-model="q" type="search" placeholder="Search" autocomplete="off"
+               class="input h-14 text-lg">
+      </div>
+      <div class="overflow-y-auto px-3 pb-4">
+        {% for group, items in p.groups %}
+        <div data-t="{% for pk, text in items %}{{ text|lower }}|{% endfor %}"
+             x-show="!q || $el.dataset.t.includes(q.toLowerCase())">
+          {% if group %}<div class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ group }}</div>{% endif %}
+          {% for pk, text in items %}
+          <button type="button" data-t="{{ text|lower }}"
+                  x-show="!q || $el.dataset.t.includes(q.toLowerCase())"
+                  class="flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-left text-lg active:bg-slate-100"
+                  :class="value === '{{ pk|escapejs }}' ? 'bg-blue-50 font-semibold' : ''"
+                  @click="value = '{{ pk|escapejs }}'; label = '{{ text|escapejs }}'; open = false">
+            <span>{{ text }}</span><span x-show="value === '{{ pk|escapejs }}'" class="text-blue-800">✓</span>
+          </button>
+          {% endfor %}
+        </div>
+        {% empty %}
+        <div class="px-3 py-6 text-center text-slate-500">Nothing to choose</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>

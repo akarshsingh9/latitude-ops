@@ -57,15 +57,26 @@ def picker_options(field):
     return [("", [(e.pk, e.name) for e in entries])]
 
 
-def picker_context(field, selected=""):
-    _, label, add_text = PICKERS[field]
+def picker(field, label, groups, selected="", add_text=""):
+    """Context for tablet/_picker.html: a search-and-tap list instead of a native dropdown."""
+    selected = str(selected or "")
+    shown = next(
+        (str(text) for _, items in groups for pk, text in items if str(pk) == selected), ""
+    )
     return {
         "field": field,
         "label": label,
         "add_text": add_text,
-        "groups": picker_options(field),
-        "selected": str(selected or ""),
+        "groups": groups,
+        "selected": selected,
+        "selected_label": shown,
     }
+
+
+def picker_context(field, selected=""):
+    """A "Not listed? Add ..." picker: truck, terminal, customer, offload point or product."""
+    _, label, add_text = PICKERS[field]
+    return picker(field, label, picker_options(field), selected, add_text)
 
 
 def find_trips(q):
@@ -105,6 +116,25 @@ def _form_context(form, trip=None):
     context = {"form": form, "trip": trip}
     for field in PICKERS:
         context[f"pick_{field}"] = picker_context(field, form[field].value())
+    fields = form.fields
+    context["pick_trailer_choice"] = picker(
+        "trailer_choice",
+        "Trailer or interlink set",
+        [("", list(fields["trailer_choice"].choices))],
+        form["trailer_choice"].value(),
+    )
+    context["pick_driver"] = picker(
+        "driver",
+        "Driver",
+        [("", [(d.pk, d.name) for d in fields["driver"].queryset])],
+        form["driver"].value(),
+    )
+    context["pick_route"] = picker(
+        "route",
+        "Route",
+        [("", [(r.pk, r.name) for r in fields["route"].queryset])],
+        form["route"].value(),
+    )
     return context
 
 
@@ -180,7 +210,7 @@ def add_entry(request, field):
                 fields["kind"] = data["kind"]
         entry, _ = services.add_provisional(model, request.tablet, **fields)
         # Swap just the picker (other fields keep what was typed) and close the modal.
-        response = render(request, "tablet/_picker.html", picker_context(field, entry.pk))
+        response = render(request, "tablet/_picker.html", {"p": picker_context(field, entry.pk)})
         response.write('<div id="modal" hx-swap-oob="innerHTML"></div>')
         return response
     response = render(

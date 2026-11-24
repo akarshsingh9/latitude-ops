@@ -6,6 +6,10 @@ html {
   touch-action: manipulation;
 }
 
+[x-cloak] {
+  display: none !important;
+}
+
 @layer components {
   /* Touch target: 44px minimum (min-h-11 = 2.75rem) */
   .btn {

@@ -23,32 +23,14 @@
   {% endif %}
 
   <div class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3">
-    {% include "tablet/_picker.html" with field="truck" label=pick_truck.label add_text=pick_truck.add_text groups=pick_truck.groups selected=pick_truck.selected %}
-    <div>
-      <label class="mb-1 block text-slate-700" for="id_trailer_choice">Trailer or interlink set</label>
-      <select id="id_trailer_choice" name="trailer_choice" class="input h-14 text-lg" required>
-        <option value="">Choose</option>
-        {% for value, text in form.fields.trailer_choice.choices %}<option value="{{ value }}" {% if form.trailer_choice.value == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
-      </select>
-    </div>
-    <div>
-      <label class="mb-1 block text-slate-700" for="id_driver">Driver</label>
-      <select id="id_driver" name="driver" class="input h-14 text-lg" required>
-        <option value="">Choose</option>
-        {% for d in form.fields.driver.queryset %}<option value="{{ d.pk }}" {% if form.driver.value|stringformat:"s" == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
-      </select>
-    </div>
-    <div>
-      <label class="mb-1 block text-slate-700" for="id_route">Route</label>
-      <select id="id_route" name="route" class="input h-14 text-lg" required>
-        <option value="">Choose</option>
-        {% for r in form.fields.route.queryset %}<option value="{{ r.pk }}" {% if form.route.value|stringformat:"s" == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
-      </select>
-    </div>
-    {% include "tablet/_picker.html" with field="loading_terminal" label=pick_loading_terminal.label add_text=pick_loading_terminal.add_text groups=pick_loading_terminal.groups selected=pick_loading_terminal.selected %}
-    {% include "tablet/_picker.html" with field="customer" label=pick_customer.label add_text=pick_customer.add_text groups=pick_customer.groups selected=pick_customer.selected %}
-    {% include "tablet/_picker.html" with field="offload_point" label=pick_offload_point.label add_text=pick_offload_point.add_text groups=pick_offload_point.groups selected=pick_offload_point.selected %}
-    {% include "tablet/_picker.html" with field="product" label=pick_product.label add_text=pick_product.add_text groups=pick_product.groups selected=pick_product.selected %}
+    {% include "tablet/_picker.html" with p=pick_truck %}
+    {% include "tablet/_picker.html" with p=pick_trailer_choice %}
+    {% include "tablet/_picker.html" with p=pick_driver %}
+    {% include "tablet/_picker.html" with p=pick_route %}
+    {% include "tablet/_picker.html" with p=pick_loading_terminal %}
+    {% include "tablet/_picker.html" with p=pick_customer %}
+    {% include "tablet/_picker.html" with p=pick_offload_point %}
+    {% include "tablet/_picker.html" with p=pick_product %}
     <div>
       <label class="mb-1 block text-slate-700" for="id_litres_ordered">Litres ordered</label>
       <input id="id_litres_ordered" name="litres_ordered" type="number" inputmode="numeric" min="1"

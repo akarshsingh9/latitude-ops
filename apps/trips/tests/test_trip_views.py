@@ -112,7 +112,8 @@ def test_not_listed_adds_a_provisional_entry_and_selects_it(tablet_client):
     response = tablet_client.post(url, {"name": "Oryx Kitwe", "kind": "retail_station"})
     entry = OffloadPoint.objects.get(name="Oryx Kitwe")
     assert entry.is_provisional and entry.created_on_tablet is not None
-    assert f'value="{entry.pk}" selected' in response.content.decode()
+    html = response.content.decode()
+    assert f'name="offload_point" value="{entry.pk}"' in html and "Oryx Kitwe" in html
     # Adding the same name again reuses it instead of making a second one
     tablet_client.post(url, {"name": "oryx kitwe", "kind": "retail_station"})
     assert OffloadPoint.objects.filter(name__iexact="oryx kitwe").count() == 1
