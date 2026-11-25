@@ -7,7 +7,7 @@ Myca exports (trucks, trailers, drivers, trip types, route budgets) and the agre
 | Role | Where | Does |
 |---|---|---|
 | Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, shortage, documents returned, closes trips |
-| Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, resolves disputes, approves briefing overrides |
+| Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, approves briefing overrides |
 | Admin | Web dashboard | Users, tablets, PIN resets. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
 | Driver | Tablet only, no account | Signs with a stylus on the ops officer's tablet |
 
@@ -86,7 +86,7 @@ offload point, product, litres ordered (typed, not pre-filled).
 
 ## 7. Approvals (dashboard)
 - Tab with a count badge (refreshes every 30 s). No SMS or email in the MVP.
-- Queue: petty cash vouchers, shortage disputes, briefing overrides.
+- Queue: petty cash vouchers, signed shortages, briefing overrides.
 - Detail: lines, totals, payout breakdown, sign-offs so far; "Send back" (reason required) or "Approve" (PIN).
 - Approver ≠ preparer. Works at phone width.
 
@@ -100,12 +100,10 @@ The section number is kept so references to sections 9 and 10 stay valid.
 - Deduction = chargeable × fuel rate.
 - Pre-written declaration filled from the trip: "I, {driver}, driver of {truck} on manifest {manifest}, accept the shortage of
   {chargeable} litres of {product} found on offloading at {offload point}. I agree that ZMW {deduction} will be deducted from my pay."
-- Driver accepts and signs, or taps "Driver disputes" (goes to the manager's queue; nothing deducted until resolved).
-- Ops manager authorises (PIN, dashboard).
+- Driver accepts and signs, then the ops manager authorises (PIN, dashboard). There is no send-back.
+- No dispute flow in the MVP (removed; may come back if the client asks). If the driver won't sign, the officer discards the shortage.
 - A shortage is optional: the ops officer records one only when there is a loss. Once recorded, the trip can't
-  close until it is authorised or waived. An unsigned, undisputed shortage can be discarded.
-- A disputed shortage skips the driver's signature. The ops manager either upholds it (PIN; the deduction stands)
-  or waives it (reason + PIN; nothing is deducted). There is no send-back.
+  close until it is authorised. An unsigned shortage can be discarded.
 - Loss, allowance, chargeable litres and the deduction show live as the officer types; the server recalculates.
 
 ## 10. Documents returned
@@ -141,15 +139,15 @@ Top nav: **Trips · Approvals (badge) · Fleet · Settings**.
 2. LT111 payout at rate 19.60: USD notes 1,000; balance 37; kwacha for balance 725; kwacha paid 2,365.
 3. LT056 voucher USD 1,107 + ZMW 1,940 at 19.17: notes 1,100; balance 7; kwacha 134; paid 2,074.
 4. LT111 shortage: loaded 38,669, offloaded 38,484 → loss 185, allowance 116, chargeable 69; at 33.27 → ZMW 2,295.63.
-5. LT139 shortage disputed by driver → appears in the manager's queue; no deduction until resolved.
+5. Removed (the shortage dispute flow is not in the MVP). The number is kept so later references stay valid.
 6. Preparer tries to approve own voucher → refused. Payout before approval → refused.
 7. Editing a signed voucher → prior sign-offs cancelled, both versions kept, log shows it.
 8. Direct UPDATE/DELETE on the sign-off table → rejected by the database.
-9. Trip with an open declaration of shortage → "Close trip" blocked until the ops manager authorises or waives it; unticked documents never block it.
+9. Trip with an open declaration of shortage → "Close trip" blocked until the ops manager authorises it (or the officer discards an unsigned one); unticked documents never block it.
 10. F26795 → trip type F; FL26506 → FL; EO12345 → EO; XY12345 → refused (unknown type); duplicate manifest → refused.
 11. Wrong PIN 5 times → PIN locked; admin reset unlocks.
 12. Every tablet screen usable at 1280×800 with touch only.
 13. Payout rounding: USD 1,051.00 → notes 1,000, balance 51; USD 999.00 → notes 900, balance 99; USD 1,100.00 → notes 1,100, balance 0.
 
 ## 15. Not in the MVP
-SMS/email alerts, the debrief form, driver photos, Myca API, offline data entry, budget-vs-actual, fuel price table.
+SMS/email alerts, the debrief form, shortage disputes, driver photos, Myca API, offline data entry, budget-vs-actual, fuel price table.

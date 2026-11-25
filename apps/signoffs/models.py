@@ -124,7 +124,7 @@ class SignableForm(models.Model):
         """Called inside engine.sign()'s transaction once the sign-off row exists."""
 
     def skipped_steps(self):
-        """Steps that don't need signing right now (e.g. the driver's, once they dispute)."""
+        """Steps that don't need signing right now."""
         return set()
 
     def signature_signer_name(self, step_name):

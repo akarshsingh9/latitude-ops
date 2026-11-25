@@ -5,9 +5,8 @@
     <div class="flex justify-between"><dt>Loaded / offloaded</dt><dd>{{ form.loaded_l|whole }} / {{ form.offloaded_l|whole }} L</dd></div>
     <div class="flex justify-between"><dt>Loss · allowance</dt><dd>{{ form.loss|whole }} L · {{ form.allowance|whole }} L</dd></div>
     <div class="flex justify-between font-semibold"><dt>Chargeable</dt><dd>{{ form.chargeable|whole }} L</dd></div>
-    <div class="flex justify-between"><dt>Deduction</dt><dd>ZMW {% if form.deduction is None %}{{ form.calculated_deduction|money }} (pending){% else %}{{ form.deduction|money }}{% endif %}</dd></div>
+    <div class="flex justify-between"><dt>Deduction</dt><dd>ZMW {{ form.deduction|money }}</dd></div>
     <div class="flex justify-between"><dt>Status</dt><dd>{{ form.status }}</dd></div>
   </dl>
-  {% if form.disputed %}<p class="mt-2 rounded-lg bg-amber-50 p-3 text-amber-900">Disputed: {{ form.dispute_reason }}{% if form.resolution %} · {{ form.resolution|capfirst }}{% if form.resolution_note %}: {{ form.resolution_note }}{% endif %}{% endif %}</p>{% endif %}
 </div>
 {% else %}<div class="card text-slate-600">No shortage recorded.</div>{% endif %}

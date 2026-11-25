@@ -47,53 +47,41 @@ def test_shortage_is_recorded_on_request_and_calculates(tablet_client, paid_trip
     assert Shortage.objects.get(trip=trip).chargeable == 69
 
 
-def test_driver_disputes_from_the_tablet(tablet_client, paid_trip):
+def test_tablet_has_no_dispute_button(tablet_client, paid_trip):
     trip = paid_trip()
-    shortage = open_shortage(trip)
-    refused = tablet_client.post(reverse("shortage-dispute", args=[trip.pk]), {"reason": ""})
-    assert "Give the driver" in refused.content.decode()
-    tablet_client.post(reverse("shortage-dispute", args=[trip.pk]), {"reason": "Wrong meter"})
-    shortage.refresh_from_db()
-    assert shortage.disputed and shortage.deduction is None
+    open_shortage(trip)
+    page = tablet_client.get(reverse("shortage", args=[trip.pk])).content.decode()
+    assert "Driver accepts &amp; signs" in page
+    assert "disput" not in page.lower()
 
 
-def test_disputed_shortage_reaches_the_dashboard_queue(
-    manager_client, tablet_client, paid_trip, manager
-):
-    # Acceptance test 5, through the screens
+def test_signed_shortage_reaches_the_dashboard_queue(manager_client, paid_trip, png):
     trip = paid_trip("F26795")
     shortage = open_shortage(trip)
-    tablet_client.post(reverse("shortage-dispute", args=[trip.pk]), {"reason": "Wrong meter"})
+    engine.sign(shortage, "driver", signature_png=png)
     page = manager_client.get(reverse("dashboard:approvals")).content.decode()
-    assert "Shortage dispute" in page and "Wrong meter" in page
+    assert "Driver accepted and signed" in page
     assert ">1</span>" in manager_client.get(reverse("dashboard:approvals_badge")).content.decode()
-    detail = manager_client.get(reverse("dashboard:shortage", args=[shortage.pk]))
-    assert "Uphold" in detail.content.decode()
+    detail = manager_client.get(reverse("dashboard:shortage", args=[shortage.pk])).content.decode()
+    assert "Authorise" in detail and "Waive" not in detail
 
-    wrong = manager_client.post(
-        reverse("dashboard:shortage_decide", args=[shortage.pk]),
-        {"action": "upheld", "pin": "0000"},
-    )
-    assert wrong.status_code == 400
-    shortage.refresh_from_db()
-    assert shortage.resolution == ""
+    url = reverse("dashboard:shortage_decide", args=[shortage.pk])
+    wrong = manager_client.post(url, {"pin": "0000"})
+    assert wrong.status_code == 400 and "Wrong PIN" in wrong.content.decode()
+    assert not shortage.is_authorised
 
-    manager_client.post(
-        reverse("dashboard:shortage_decide", args=[shortage.pk]),
-        {"action": "upheld", "pin": "1234"},
-    )
+    manager_client.post(url, {"pin": "1234"})
     shortage.refresh_from_db()
     assert shortage.is_authorised and shortage.deduction == Decimal("2295.63")
 
 
-def test_officer_cannot_decide_on_the_dashboard(client, officer, paid_trip):
+def test_officer_cannot_decide_on_the_dashboard(client, officer, paid_trip, png):
     trip = paid_trip()
     shortage = open_shortage(trip)
-    shortage.dispute("x")
+    engine.sign(shortage, "driver", signature_png=png)
     client.force_login(officer)
     response = client.post(
-        reverse("dashboard:shortage_decide", args=[shortage.pk]),
-        {"action": "upheld", "pin": "1234"},
+        reverse("dashboard:shortage_decide", args=[shortage.pk]), {"pin": "1234"}
     )
     assert response.status_code == 403
     shortage.refresh_from_db()

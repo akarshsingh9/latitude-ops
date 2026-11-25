@@ -53,7 +53,7 @@
       </dl>
       <div class="mt-3 flex items-center justify-between rounded-lg bg-amber-50 p-3 text-amber-900">
         <span>Deduction from driver pay</span>
-        <span class="text-right"><b class="text-2xl" x-text="ready && rate !== '' ? 'ZMW ' + fmt(cost, 2) : '—'">{% if shortage.calculated_deduction is not None %}ZMW {{ shortage.calculated_deduction|money }}{% else %}—{% endif %}</b>{% if shortage.disputed and not shortage.resolution %}<span class="block text-sm">disputed · not deducted yet</span>{% elif shortage.resolution == "waived" %}<span class="block text-sm">waived · not deducted</span>{% endif %}</span>
+        <span class="text-right"><b class="text-2xl" x-text="ready && rate !== '' ? 'ZMW ' + fmt(cost, 2) : '—'">{% if shortage.deduction is not None %}ZMW {{ shortage.deduction|money }}{% else %}—{% endif %}</b></span>
       </div>
     </div>
 
@@ -63,12 +63,6 @@
         <p class="rounded-lg bg-slate-50 p-4 text-lg leading-relaxed">{{ declaration }}</p>
       {% else %}
         <p class="rounded-lg bg-slate-50 p-4 text-slate-500">Fill in the figures</p>
-      {% endif %}
-      {% if shortage.disputed %}
-        <div class="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900">
-          <b>Driver disputes:</b> {{ shortage.dispute_reason }}
-          {% if shortage.resolution %}<div class="mt-1"><b>Ops manager {{ shortage.get_resolution_display|default:shortage.resolution }}.</b> {{ shortage.resolution_note }}</div>{% endif %}
-        </div>
       {% endif %}
     </div>
   </div>
@@ -87,12 +81,8 @@
       {% endif %}
       {% if next_step.name == "driver" %}
         {% if blocked %}<span class="text-amber-800">{{ blocked }}</span>{% endif %}
-        <button class="btn btn-secondary h-14 px-6 text-lg {% if not shortage.has_figures %}opacity-40{% endif %}" {% if not shortage.has_figures %}disabled{% endif %}
-                hx-get="{% url 'shortage-dispute' trip.pk %}" hx-target="#modal">Driver disputes</button>
         <button class="btn h-14 bg-blue-800 px-6 text-lg {% if blocked %}opacity-40{% endif %}" {% if blocked %}disabled{% endif %}
                 hx-get="{% url 'signature-modal' 'shortage' shortage.pk 'driver' %}" hx-target="#modal">Driver accepts &amp; signs</button>
-      {% elif shortage.disputed and not shortage.resolution %}
-        <button class="btn btn-secondary h-14 px-6 text-lg" hx-post="{% url 'shortage-withdraw' trip.pk %}" hx-target="#shortage" hx-swap="outerHTML">Driver accepts after all</button>
       {% elif not next_step %}
         <a href="{% url 'documents' trip.pk %}" class="btn h-14 bg-blue-800 px-6 text-lg">Documents returned</a>
       {% endif %}

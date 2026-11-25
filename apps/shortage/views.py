@@ -2,7 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_POST
 
 from apps.accounts.decorators import tablet_required
 from apps.signoffs import engine
@@ -112,42 +112,6 @@ def fields(request, shortage):
         shortage.offloaded_l = _int(post["offloaded_l"])
     if "fuel_rate" in post:
         shortage.fuel_rate = _rate(post["fuel_rate"])
-
-
-@tablet_required
-@require_http_methods(["GET", "POST"])
-def dispute(request, trip_id):
-    """The driver disputes: the reason goes to the manager. Nothing is deducted until decided."""
-    trip = _trip(trip_id)
-    shortage = get_object_or_404(Shortage, trip=trip)
-    if shortage.disputed or shortage.is_authorised or not shortage.has_figures:
-        return HttpResponse(status=404)
-    error = ""
-    if request.method == "POST":
-        reason = request.POST.get("reason", "").strip()
-        if not reason:
-            error = "Give the driver's reason."
-        else:
-            shortage.dispute(reason)
-            response = _body(request, trip, shortage)
-            response.write('<div id="modal" hx-swap-oob="innerHTML"></div>')
-            return response
-    return render(
-        request,
-        "tablet/_dispute_modal.html",
-        {"trip": trip, "error": error, "reason": request.POST.get("reason", "")},
-    )
-
-
-@tablet_required
-@require_POST
-def withdraw(request, trip_id):
-    """The driver accepts after all, before the manager has decided."""
-    trip = _trip(trip_id)
-    shortage = get_object_or_404(Shortage, trip=trip)
-    if shortage.disputed and not shortage.resolution:
-        shortage.withdraw_dispute()
-    return _body(request, trip, shortage)
 
 
 @tablet_required

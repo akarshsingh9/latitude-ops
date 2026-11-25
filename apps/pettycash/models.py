@@ -210,16 +210,26 @@ class Voucher(SignableForm):
         self._refresh_trip_stage()
 
     @classmethod
+    def _awaiting_approval(cls):
+        """Prepared and not yet approved, on the current version: next_step() == "approved",
+        worked out in SQL so the cost doesn't grow with the number of old vouchers."""
+        return cls.objects.filter(
+            engine.step_signed(cls, "prepared"), ~engine.step_signed(cls, "approved")
+        )
+
+    @classmethod
     def awaiting_approval(cls):
         """Vouchers the ops manager has to approve, oldest first."""
-        from apps.signoffs.models import SignOff
+        return list(
+            cls._awaiting_approval()
+            .select_related("trip__truck", "trip__driver")
+            .annotate(prepared_time=engine.step_signed_at(cls, "prepared"))
+            .order_by("prepared_time", "pk")
+        )
 
-        ids = SignOff.objects.filter(
-            form_type=cls.FORM_TYPE, step="prepared", cancellation__isnull=True
-        ).values("form_id")
-        vouchers = cls.objects.filter(pk__in=ids).select_related("trip__truck", "trip__driver")
-        waiting = [v for v in vouchers if (s := engine.next_step(v)) and s.name == "approved"]
-        return sorted(waiting, key=lambda v: v.prepared_at())
+    @classmethod
+    def awaiting_approval_count(cls):
+        return cls._awaiting_approval().count()
 
     def prepared_signoff(self):
         return engine.active_signoffs(self).filter(step="prepared").first()
