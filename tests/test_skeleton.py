@@ -39,12 +39,11 @@ def test_tablet_home_loads_assets_and_csrf_header(tablet_client):
 
 
 @pytest.mark.django_db
-def test_dashboard_home_loads_assets_and_csrf_header(dashboard_client):
-    html = dashboard_client.get("/dashboard/").content.decode()
+def test_dashboard_loads_assets_and_csrf_header(dashboard_client):
+    html = dashboard_client.get("/dashboard/", follow=True).content.decode()
     assert "css/app.css" in html
     assert "vendor/htmx.min.js" in html
     assert "X-CSRFToken" in html
-    assert 'id="ping-result"' in html
 
 
 @pytest.mark.django_db

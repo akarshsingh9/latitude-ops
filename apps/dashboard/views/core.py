@@ -7,7 +7,7 @@ from ..decorators import dashboard_login_required
 
 @dashboard_login_required
 def home(request):
-    return render(request, "dashboard/home.html")
+    return redirect("dashboard:trips")
 
 
 @dashboard_login_required

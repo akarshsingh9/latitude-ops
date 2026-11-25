@@ -31,7 +31,7 @@ def test_user_without_a_role_can_sign_in_and_open_fleet(client, dashboard_user):
     response = client.post(
         "/dashboard/login/", {"username": "clerk", "password": "pw12345!"}, follow=True
     )
-    assert response.status_code == 200 and response.request["PATH_INFO"] == "/dashboard/"
+    assert response.status_code == 200 and response.request["PATH_INFO"] == "/dashboard/trips/"
     assert client.get("/dashboard/fleet/trucks/").status_code == 200
 
 
@@ -213,5 +213,5 @@ def test_interlink_partner_must_be_the_other_kind_with_same_number(dashboard_cli
 
 
 def test_dashboard_is_branded_latitude_trucking(dashboard_client):
-    html = dashboard_client.get("/dashboard/").content.decode()
-    assert "Latitude Trucking" in html and "Office" not in html
+    html = dashboard_client.get("/dashboard/", follow=True).content.decode()
+    assert "Latitude Trucking" in html and "Ping server" not in html and "Office" not in html
