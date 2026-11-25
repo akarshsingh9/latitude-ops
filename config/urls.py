@@ -6,6 +6,8 @@ from . import views
 
 urlpatterns = [
     path("health", views.health),
+    path("manifest.webmanifest", views.manifest),
+    path("sw.js", views.service_worker),
     path("pdf-test/", views.pdf_test),
     path("_ping/", views.ping),
     path("dashboard/", include("apps.dashboard.urls")),

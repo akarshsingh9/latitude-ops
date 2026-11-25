@@ -5,10 +5,10 @@ Database backup (pg_dump) to .\backups, optionally copied to a second location.
   .\scripts\backup-windows.ps1 -SecondCopy "E:\LatitudeBackups"   copy to another drive / network share
 Keeps the last 30 backups. A backup that stays on the same disk is not a real backup: set -SecondCopy.
 #>
-param([switch]$Register, [string]$SecondCopy = "")
+param([switch]$Register, [string]$SecondCopy = "", [string]$PgBin = "C:\Program Files\PostgreSQL\16\bin")
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$Pg = "C:\Program Files\PostgreSQL\16\bin"
+$Pg = $PgBin
 $envLine = (Get-Content "$Root\.env" | Where-Object { $_ -like "DATABASE_URL=*" }) -replace "^DATABASE_URL=", ""
 if ($envLine -notmatch "^postgres://([^:]+):([^@]+)@([^:/]+):(\d+)/(.+)$") { throw "Cannot read DATABASE_URL from .env" }
 $u, $p, $h, $port, $db = $Matches[1..5]
@@ -30,6 +30,7 @@ Get-ChildItem "$Root\backups\*.dump" | Sort-Object LastWriteTime -Descending | S
 if ($Register) {
     $arg = "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\backup-windows.ps1`""
     if ($SecondCopy) { $arg += " -SecondCopy `"$SecondCopy`"" }
+    $arg += " -PgBin `"$PgBin`""
     Unregister-ScheduledTask -TaskName "LatitudeOps-Backup" -Confirm:$false -ErrorAction SilentlyContinue
     Register-ScheduledTask -TaskName "LatitudeOps-Backup" -User "SYSTEM" -RunLevel Highest `
         -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg) `

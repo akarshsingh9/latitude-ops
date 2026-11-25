@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 
 from django.conf import settings
@@ -6,8 +8,24 @@ from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
+
+from apps.dashboard.templatetags.assets import asset
+
+# Static files the tablet app keeps in its cache (SPEC section 15: no offline data entry).
+PRECACHE = [
+    "css/app.css",
+    "vendor/htmx.min.js",
+    "vendor/alpine.min.js",
+    "vendor/signature_pad.min.js",
+    "img/latitude-logo.jpg",
+    "img/icon-192.png",
+    "img/icon-512.png",
+    "img/apple-touch-icon.png",
+]
 
 
 @require_safe
@@ -41,3 +59,41 @@ def pdf_test(request):
 
 def ping(request):
     return render(request, "_smoke.html#ping", {"server_time": timezone.localtime()})
+
+
+@require_safe
+def manifest(request):
+    data = {
+        "name": "Latitude Ops",
+        "short_name": "Latitude",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#1e293b",
+        "theme_color": "#1e293b",
+        "icons": [
+            {"src": static("img/icon-192.png"), "sizes": "192x192", "type": "image/png"},
+            {"src": static("img/icon-512.png"), "sizes": "512x512", "type": "image/png"},
+            {
+                "src": static("img/icon-maskable-512.png"),
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
+        ],
+    }
+    return HttpResponse(json.dumps(data, indent=2), content_type="application/manifest+json")
+
+
+@require_safe
+@never_cache
+def service_worker(request):
+    """Served from the site root so the worker's scope is the whole tablet app."""
+    urls = [asset(path) for path in PRECACHE]
+    cache = "latitude-static-" + hashlib.sha256(" ".join(urls).encode()).hexdigest()[:12]
+    js = render_to_string(
+        "sw.js",
+        {"cache": cache, "urls": json.dumps(urls), "static_prefix": json.dumps(static(""))},
+    )
+    return HttpResponse(js, content_type="text/javascript")
