@@ -1,7 +1,14 @@
 {% extends "_base.html" %}
 {% load static %}
 {% block viewport %}width=device-width, initial-scale=1{% endblock %}
-{% block head %}<style>
+{% block head %}<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1e293b">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<script>
+  // Installable app: the worker caches static files only (no pages, no offline data entry).
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }
+</script>
+<style>
   #net-busy { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 60; display: none; background: linear-gradient(90deg, transparent, #1d4ed8, transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: net-busy 1s linear infinite; }
   body.busy #net-busy { display: block; }
   /* While a request is running, buttons in forms and pop-ups can't be tapped twice. */
