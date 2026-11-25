@@ -162,7 +162,7 @@ class Voucher(SignableForm):
             if not self.trip.briefing.is_signed:
                 return "Sign the briefing first."
             if self.unapproved_expired():
-                return "An expired document needs the ops manager's override first."
+                return "An expired document needs the Ops Head's override first."
             if not any(line.included for line in self.lines.all()):
                 return "Tick at least one line."
             problem = self.payout_problem()
@@ -174,7 +174,7 @@ class Voucher(SignableForm):
         return ""
 
     def unapproved_expired(self):
-        """Expired briefing documents the ops manager hasn't approved an override for (SPEC 5)."""
+        """Expired briefing documents the Ops Head hasn't approved an override for (SPEC 5)."""
         return self.trip.briefing.unapproved_expired()
 
     def signature_signer_name(self, step_name):
@@ -219,7 +219,7 @@ class Voucher(SignableForm):
 
     @classmethod
     def awaiting_approval(cls):
-        """Vouchers the ops manager has to approve, oldest first."""
+        """Vouchers the Ops Head has to approve, oldest first."""
         return list(
             cls._awaiting_approval()
             .select_related("trip__truck", "trip__driver")

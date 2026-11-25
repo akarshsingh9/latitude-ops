@@ -48,7 +48,8 @@ def test_last_signoff_shows_role_and_time(dashboard_client, make_trip, officer):
     briefing.sop_explained = True
     briefing.save()
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
-    assert "Ops officer ·" in dashboard_client.get(reverse(URL)).content.decode()
+    page = dashboard_client.get(reverse(URL)).content.decode()
+    assert "Lucky Test ·" in page and "Ops Manager ·" not in page  # the person, not the role
 
 
 def test_provisional_entries_show_an_alert(dashboard_client, db):
@@ -70,7 +71,7 @@ def test_list_does_not_load_signature_images(dashboard_client, make_trip, office
     engine.sign(briefing, "officer", signer_user=officer, pin="1234")
     with CaptureQueriesContext(connection) as queries:
         page = dashboard_client.get(reverse(URL)).content.decode()
-    assert "Ops officer ·" in page  # the last sign-off still shows
+    assert "Lucky Test ·" in page  # the last sign-off still shows
     assert not any("signature_image" in q["sql"] for q in queries)
 
 

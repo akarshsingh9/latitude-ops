@@ -3,8 +3,13 @@ from django.db import models
 
 
 class Role(models.TextChoices):
-    OPS_OFFICER = "ops_officer", "Ops officer"
-    OPS_MANAGER = "ops_manager", "Ops manager"
+    """The names people see were changed (ops_manager is now "Ops Head", ops_officer is now "Ops
+    Manager"), but the codes saved in the database were NOT. Sign-offs are insert-only, so an old
+    sign-off keeps its code for good, and renaming the codes would make it read as the other role.
+    In code and comments, "manager" still means the Ops Head role and "officer" the Ops Manager."""
+
+    OPS_OFFICER = "ops_officer", "Ops Manager"
+    OPS_MANAGER = "ops_manager", "Ops Head"
     ADMIN = "admin", "Admin"
 
 
@@ -25,7 +30,7 @@ class User(AbstractUser):
 
     @property
     def can_delete_settings(self):
-        """Deleting a Settings value (route, customer, ...): ops manager, admin or superuser."""
+        """Deleting a Settings value (route, customer, ...): Ops Head, admin or superuser."""
         return self.role == Role.OPS_MANAGER or self.is_admin
 
     def save(self, *args, **kwargs):

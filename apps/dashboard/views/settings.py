@@ -101,7 +101,7 @@ def catalog_edit(request, slug, pk=None):
     return render(request, "dashboard/form.html", context)
 
 
-# ---- deleting a value (ops manager and admin) ---------------------------------------------
+# ---- deleting a value (Ops Head and admin) ---------------------------------------------
 
 
 def _delete(request, entry, label, hint=""):

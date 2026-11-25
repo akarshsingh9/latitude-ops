@@ -49,7 +49,7 @@ def test_an_officer_cannot_approve_and_a_manager_cannot_prepare(voucher, manager
     with pytest.raises(engine.SignOffRefused):
         engine.sign(voucher, "prepared", signer_user=manager, pin="1234")
     engine.sign(voucher, "prepared", signer_user=officer, pin="1234")
-    with pytest.raises(engine.SignOffRefused, match="Only an ops manager"):
+    with pytest.raises(engine.SignOffRefused, match="Only the Ops Head"):
         engine.sign(voucher, "approved", signer_user=officer, pin="1234")
 
 

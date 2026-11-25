@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Subquery
 
 from apps.accounts import pins, specimens
+from apps.accounts.models import Role
 
 from .fingerprint import canonical_json, fingerprint
 from .flows import FLOWS, PIN
@@ -163,7 +164,7 @@ def _check_pin_signer(step, user, pin):
     if user is None or pin is None:
         raise SignOffRefused("Choose who is signing and enter the PIN.")
     if user.role != step.role:
-        raise SignOffRefused(f"Only an {step.role.replace('_', ' ')} can sign as {step.display}.")
+        raise SignOffRefused(f"Only the {Role(step.role).label} can sign as {step.display}.")
     if not user.signature_specimen:
         raise SignOffRefused("No signature on file. Ask the admin to record one.")
     result = pins.verify_pin(user, pin)

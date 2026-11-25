@@ -13,7 +13,7 @@
       <div class="hidden text-xl font-semibold lg:block">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</div>
       <div class="hidden lg:block">{{ trip.driver.name }}</div>
       <div class="text-slate-600">{{ trip.route.name }} · {{ trip.product.name }} {{ trip.litres_ordered }} L</div>
-      {% if not locked %}<a href="{% url 'edit-trip' trip.pk %}" class="btn btn-soft mt-2 justify-start lg:w-full">✎ Edit trip details</a>{% endif %}
+      {% if not trip.briefing.is_locked %}<a href="{% url 'edit-trip' trip.pk %}" class="btn btn-soft mt-2 justify-start lg:w-full">✎ Edit trip details</a>{% endif %}
     </div>
     <div class="mt-2 flex flex-wrap gap-2 lg:mt-0 lg:block">
       <div class="mb-1 mt-4 hidden text-xs font-semibold uppercase tracking-wider text-slate-500 lg:block">Departure</div>

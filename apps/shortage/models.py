@@ -17,7 +17,7 @@ def _fixed(value, places=CENT):
 class Shortage(SignableForm):
     """Declaration of shortage (SPEC.md section 9). One per trip, opened only when there is a loss.
 
-    The driver accepts and signs, then the ops manager authorises.
+    The driver accepts and signs, then the Ops Head authorises.
     """
 
     FORM_TYPE = "shortage"
@@ -89,7 +89,7 @@ class Shortage(SignableForm):
         if self.is_authorised:
             return "Authorised"
         step = engine.next_step(self)
-        return "Waiting for manager" if step and step.name == "authorised" else "Driver to sign"
+        return "Waiting for Ops Head" if step and step.name == "authorised" else "Driver to sign"
 
     def declaration_text(self):
         trip = self.trip
@@ -149,7 +149,7 @@ class Shortage(SignableForm):
 
     @classmethod
     def awaiting_manager(cls):
-        """Shortages the ops manager has to authorise, oldest signature first."""
+        """Shortages the Ops Head has to authorise, oldest signature first."""
         return list(
             cls._awaiting_manager()
             .select_related("trip__truck", "trip__driver", "trip__product", "trip__offload_point")

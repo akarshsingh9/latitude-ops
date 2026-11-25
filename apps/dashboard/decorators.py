@@ -9,7 +9,7 @@ dashboard_login_required = login_required
 
 
 def settings_delete_required(view):
-    """Deleting a Settings value is for the ops manager and admin only (checked on the server;
+    """Deleting a Settings value is for the Ops Head and admin only (checked on the server;
     the buttons are also hidden from everyone else)."""
 
     @dashboard_login_required

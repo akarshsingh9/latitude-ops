@@ -6,12 +6,14 @@ Myca exports (trucks, trailers, drivers, trip types, route budgets) and the agre
 ## 1. Roles
 | Role | Where | Does |
 |---|---|---|
-| Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, shortage, documents returned, closes trips |
-| Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, approves briefing overrides |
+| Ops Manager | Tablet | Starts trips, briefing, prepares petty cash, pays out, shortage, documents returned, closes trips |
+| Ops Head | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, approves briefing overrides |
 | Admin | Web dashboard | Users, tablets, PIN resets. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
-| Driver | Tablet only, no account | Signs with a stylus on the ops officer's tablet |
+| Driver | Tablet only, no account | Signs with a stylus on the Ops Manager's tablet |
 
-There is no cashier. The ops officer who prepares the voucher also pays out.
+Role names: **Ops Head** (approves, on the dashboard) and **Ops Manager** (works the tablet). They were called Ops manager and Ops officer before; the codes saved in the database are still `ops_manager` (Ops Head) and `ops_officer` (Ops Manager), because sign-offs are insert-only and keep the code they were signed with.
+
+There is no cashier. The Ops Manager who prepares the voucher also pays out.
 
 ## 2. Devices and sign-in
 - Tablets are registered devices (one-time enrolment code). A registered tablet stays signed in as
@@ -22,7 +24,7 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
 - PINs hashed with Argon2; 5 wrong attempts locks that user's PIN until an admin resets it.
 - Idle tablet dims to a lock screen; any ops staff PIN unlocks it (not a login).
 - Dashboard users log in normally with their own account.
-- **Fleet and Settings are open to any signed-in dashboard user**, whatever their role (or none). There is no role check on viewing or editing those pages, with one exception: **deleting a Settings value is for the ops manager and admin only** (section 3). Approvals and sign-offs also depend on role.
+- **Fleet and Settings are open to any signed-in dashboard user**, whatever their role (or none). There is no role check on viewing or editing those pages, with one exception: **deleting a Settings value is for the Ops Head and admin only** (section 3). Approvals and sign-offs also depend on role.
 
 ## 3. Master data
 - **Trucks (horse):** fleet no (e.g. LT111), registration (CAM2465ZM), status. Show only fleet no + registration in pickers. Registration is not unique (Myca has duplicates); duplicates are flagged for fixing, not refused. A truck missing from the picker can be added on the tablet ("Not listed? Add ...") and starts provisional.
@@ -31,13 +33,13 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
 - **Drivers:** name, phone(s), status. Drivers are not tied to a truck; the truck is chosen per trip.
 - **Briefing document lists** (Settings > Briefing documents). Truck: white book, COF, third-party insurance,
   road tax, carriers licence, cross-border permit, toll card. Driver: PSV licence, tanker medical, dangerous goods,
-  passport. The app does not store expiry dates: at the briefing the ops officer checks each document in person
+  passport. The app does not store expiry dates: at the briefing the Ops Manager checks each document in person
   or with the driver and marks it Valid / Expired / N/A (section 5). Trailers have no documents for now.
 - **Customers, loading terminals, offload points** (type: TAZAMA depot / private depot / retail station), **products**
   (Diesel LSD, Petrol, …). Tablet dropdowns (these, and trucks) end with "Not listed? Add …", which creates a
   *provisional* entry. Anyone on the dashboard confirms it or merges it into an existing entry (Settings > To confirm).
   A merged entry is kept, pointing at the one that replaced it; nothing is deleted.
-- **Deleting a Settings value** (route, trip type, customer, terminal, offload point, product, briefing document): Delete button for the ops manager and admin only (checked on the server). A value that trips, vouchers or merged entries still use is refused with what uses it ("used by 3 trips"); for trip types the message suggests unticking Active. Deleting an unused route also removes its cost-line versions. Briefings already started keep their own copy of the document list.
+- **Deleting a Settings value** (route, trip type, customer, terminal, offload point, product, briefing document): Delete button for the Ops Head and admin only (checked on the server). A value that trips, vouchers or merged entries still use is refused with what uses it ("used by 3 trips"); for trip types the message suggests unticking Active. Deleting an unused route also removes its cost-line versions. Briefings already started keep their own copy of the document list.
 - **Trip types:** code, name, document list. Seed exactly these five (names from Myca); the admin can add more in
   Settings later. Every type lists the same 18 lines of Latitude paper sheet "Debrief: order of documents returned"
   (the same sheet is in the LT111, LT139 and LT056 packs), in this order: Latitude manifest, Latitude RCN, Loading
@@ -66,12 +68,17 @@ offload point, product, litres ordered (typed, not pre-filled).
 
 ## 5. Briefing (original layout)
 - One row per document with Valid / Expired / N/A buttons; truck and driver sections.
-- Any item marked Expired blocks petty cash unless the ops manager approves an override (with reason). The mark is the record: no expiry dates are stored.
+- Any item marked Expired blocks petty cash unless the Ops Head approves an override (with reason). The mark is the record: no expiry dates are stored.
 - Phone number(s) for the trip; "Cargo loading/offloading SOP explained" tick.
-- Sign-offs: ops officer (PIN) → driver (signature).
+- Sign-offs: Ops Manager (PIN) → driver (signature).
+- A signed briefing is read-only; the Ops Manager can reopen it ("Edit signed form") only while the petty cash voucher
+  has **not** been signed by the preparer. Once the preparer has signed (the voucher is with the Ops Head, approved or
+  paid) the briefing is locked and the Edit button is replaced by a note. It opens again only when the preparer's
+  signature is cancelled: the Ops Head sends the voucher back, or the Ops Manager edits the voucher (which withdraws it).
+  This keeps a voucher from waiting for approval on a briefing that has since changed.
 
 ## 6. Petty cash voucher
-- Lines pre-filled from the route's cost lines; optional lines start unticked. Ops officer can edit amounts,
+- Lines pre-filled from the route's cost lines; optional lines start unticked. Ops Manager can edit amounts,
   add/remove lines. Rate × quantity lines (FL) take a quantity (nights, km).
 - Totals per currency. Voucher number auto-generated (PCV-nnnnn).
 - **Payout (how the cash is paid):**
@@ -82,8 +89,10 @@ offload point, product, litres ordered (typed, not pre-filled).
   - Kwacha paid = ZMW lines total + kwacha for balance.
   - Driver receives: USD notes + kwacha paid.
 - "Cash collected by": driver (default) or someone else (name + NRC required).
-- Sign-off order: Prepared (ops officer PIN) → Approved (ops manager PIN, dashboard) → Paid out
-  (driver signature, then ops officer PIN). No budget-vs-actual comparison in the MVP.
+- Sign-off order: Prepared (Ops Manager PIN) → Approved (Ops Head PIN, dashboard) → Paid out
+  (driver signature, then Ops Manager PIN). No budget-vs-actual comparison in the MVP.
+- Once the preparer has signed, the briefing is locked (section 5). To change it, the Ops Head sends the voucher back,
+  or the Ops Manager edits the voucher (which cancels the preparer's signature and takes it out of the Ops Head's queue).
 
 ## 7. Approvals (dashboard)
 - Tab with a count badge (refreshes every 30 s). No SMS or email in the MVP.
@@ -101,18 +110,18 @@ The section number is kept so references to sections 9 and 10 stay valid.
 - Deduction = chargeable × fuel rate.
 - Pre-written declaration filled from the trip: "I, {driver}, driver of {truck} on manifest {manifest}, accept the shortage of
   {chargeable} litres of {product} found on offloading at {offload point}. I agree that ZMW {deduction} will be deducted from my pay."
-- Driver accepts and signs, then the ops manager authorises (PIN, dashboard). There is no send-back.
-- No dispute flow in the MVP (removed; may come back if the client asks). If the driver won't sign, the officer discards the shortage.
-- A shortage is optional: the ops officer records one only when there is a loss. Once recorded, the trip can't
+- Driver accepts and signs, then the Ops Head authorises (PIN, dashboard). There is no send-back.
+- No dispute flow in the MVP (removed; may come back if the client asks). If the driver won't sign, the Ops Manager discards the shortage.
+- A shortage is optional: the Ops Manager records one only when there is a loss. Once recorded, the trip can't
   close until it is authorised. An unsigned shortage can be discarded.
-- Loss, allowance, chargeable litres and the deduction show live as the officer types; the server recalculates.
+- Loss, allowance, chargeable litres and the deduction show live as the Ops Manager types; the server recalculates.
 
 ## 10. Documents returned
 - List = the trip type document list (all 18 paper lines, section 3). One "Received" tick per document: ticked = yes,
   not ticked = no. No document is mandatory, there are no optional documents and no waiver.
 - Opens once the petty cash voucher is paid out. Ticks save in the background, in order.
 - The trip can close with any documents unticked. Only an open declaration of shortage holds it (section 9).
-- Sign-off: ops officer (PIN) only, which closes the trip. No driver signature.
+- Sign-off: Ops Manager (PIN) only, which closes the trip. No driver signature.
 
 ## 11. Sign-off engine
 - `SignOff(form_type, form_id, form_version, step, signer, role, method[pin|signature], device, server_time, content_sha256, signature_image)`.
@@ -144,7 +153,7 @@ Top nav: **Trips · Approvals (badge) · Fleet · Settings**.
 6. Preparer tries to approve own voucher → refused. Payout before approval → refused.
 7. Editing a signed voucher → prior sign-offs cancelled, both versions kept, log shows it.
 8. Direct UPDATE/DELETE on the sign-off table → rejected by the database.
-9. Trip with an open declaration of shortage → "Close trip" blocked until the ops manager authorises it (or the officer discards an unsigned one); unticked documents never block it.
+9. Trip with an open declaration of shortage → "Close trip" blocked until the Ops Head authorises it (or the Ops Manager discards an unsigned one); unticked documents never block it.
 10. F26795 → trip type F; FL26506 → FL; EO12345 → EO; XY12345 → refused (unknown type); duplicate manifest → refused.
 11. Wrong PIN 5 times → PIN locked; admin reset unlocks.
 12. Every tablet screen usable at 1280×800 with touch only.

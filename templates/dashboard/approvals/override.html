@@ -5,7 +5,7 @@
 <div class="card mb-4 space-y-1">
   <div><b>{{ trip.truck.fleet_no }}</b> · {{ trip.manifest_no }} · {{ trip.driver.name }}</div>
   <div class="text-slate-600">{{ trip.route.name }}</div>
-  <div class="pt-2 text-slate-600">{{ override.doc_name }} is marked <b class="text-orange-700">Expired</b>. Reason from the ops officer:</div>
+  <div class="pt-2 text-slate-600">{{ override.doc_name }} is marked <b class="text-orange-700">Expired</b>. Reason from the Ops Manager:</div>
   <div class="text-lg">{{ override.reason }}</div>
   <div class="text-sm text-slate-500">Asked {{ override.requested_at|date:"d M H:i" }}{% if override.tablet %} on {{ override.tablet.display_name }}{% endif %}</div>
 </div>
@@ -17,7 +17,7 @@
     {% else %}This item was re-marked, so nothing is waiting.{% endif %}
   </div>
 {% elif not can_decide %}
-  <div class="card text-slate-600">Only the ops manager can approve or send this back.</div>
+  <div class="card text-slate-600">Only the Ops Head can approve or send this back.</div>
 {% else %}
   <div class="grid gap-4 md:grid-cols-2">
     <form method="post" action="{% url 'dashboard:override_decide' override.pk %}" class="card space-y-3">

@@ -1,4 +1,4 @@
-"""Deleting Settings values: ops manager and admin only, and never a value that trips still use."""
+"""Deleting Settings values: Ops Head and admin only, and never a value that trips still use."""
 
 import pytest
 from django.urls import reverse

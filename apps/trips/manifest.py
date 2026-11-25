@@ -8,7 +8,7 @@ PATTERN = re.compile(r"^([A-Z]+)(\d+)$")
 
 
 class ManifestError(ValueError):
-    """str(exc) is safe to show the ops officer."""
+    """str(exc) is safe to show the Ops Manager."""
 
 
 def normalise(text):

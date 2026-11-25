@@ -33,7 +33,7 @@ def test_preparer_cannot_approve_own_voucher(officer, manager):
 
 def test_officer_cannot_approve(voucher, officer):
     prepare(voucher, officer)
-    with pytest.raises(SignOffRefused, match="manager"):
+    with pytest.raises(SignOffRefused, match="Ops Head"):
         engine.sign(voucher, "approved", signer_user=officer, pin="1234")
 
 

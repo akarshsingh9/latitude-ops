@@ -72,7 +72,7 @@
       {% for so in signoffs %}
         <span class="pill bg-blue-50 text-base text-blue-800">✓ {{ so.signer_name }} · {% if so.method == 'pin' %}PIN{% else %}signed{% endif %} · {{ so.server_time|time:"H:i" }}</span>
       {% empty %}<span class="pill text-base">Driver: not signed</span>{% endfor %}
-      {% if next_step.name == "authorised" %}<span class="pill pill-warn text-base">Ops manager authorises in dashboard</span>{% endif %}
+      {% if next_step.name == "authorised" %}<span class="pill pill-warn text-base">Ops Head authorises in dashboard</span>{% endif %}
     </div>
     <div class="flex flex-wrap items-center gap-3">
       {% if can_discard %}

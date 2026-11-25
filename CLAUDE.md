@@ -38,6 +38,9 @@ Wireframes (exported images): docs/wireframes/
 - `apps/dashboard` web dashboard: Trips, Approvals, Fleet, Settings
 - `templates/tablet/` tablet screens, `templates/dashboard/` web screens, `templates/pdf/` PDF layouts
 
+## Role names
+- People see **Ops Head** (approves; stored as `ops_manager`) and **Ops Manager** (tablet; stored as `ops_officer`). Never rename the stored codes: sign-offs are insert-only, so old rows would read as the other role. In code and comments, "manager" means the Ops Head role and "officer" means the Ops Manager role. Show names through `Role(...).label` or `get_role_display()`, never by formatting the code.
+
 ## Rules that must never break
 - Money is `Decimal`, never float. Round only where SPEC.md says.
 - Sign-offs go through `apps/signoffs` only. A sign-off row is never updated or deleted

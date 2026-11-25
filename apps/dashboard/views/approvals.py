@@ -219,7 +219,7 @@ def voucher_decide(request, pk):
         Voucher.objects.select_related("trip__truck", "trip__driver", "trip__route"), pk=pk
     )
     if not _can_decide(request.user):
-        return _voucher_page(request, voucher, "Only the ops manager can decide this.", 403)
+        return _voucher_page(request, voucher, "Only the Ops Head can decide this.", 403)
     step = engine.next_step(voucher)
     if step is None or step.name != "approved":
         return _voucher_page(request, voucher, "This voucher is no longer waiting.", 409)
@@ -274,7 +274,7 @@ def override_decide(request, pk):
         return render(
             request,
             "dashboard/approvals/override.html",
-            _context(request, override, "Only the ops manager can decide this."),
+            _context(request, override, "Only the Ops Head can decide this."),
             status=403,
         )
     if not ctx["open"]:
@@ -360,7 +360,7 @@ def shortage_decide(request, pk):
     """Authorise a shortage the driver signed."""
     shortage = _get_shortage(pk)
     if not _can_decide(request.user):
-        return _shortage_page(request, shortage, "Only the ops manager can decide this.", 403)
+        return _shortage_page(request, shortage, "Only the Ops Head can decide this.", 403)
     step = engine.next_step(shortage)
     if step is None or step.name != "authorised":
         return _shortage_page(request, shortage, "This shortage is no longer waiting.", 409)
