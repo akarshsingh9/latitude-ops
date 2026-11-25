@@ -277,10 +277,10 @@ def test_briefing_document_fields_are_styled_and_labelled(dashboard_client):
     assert 'class="input"' in html and "Sequence" in html and "Checked for" in html
 
 
-def test_users_tablets_and_audit_log_cards_are_admin_only(client, make_user):
+def test_users_and_tablets_cards_are_admin_only(client, make_user):
     from apps.accounts.models import Role
 
-    cards = ("Users &amp; roles", "Tablets", "Audit log", "People &amp; access")
+    cards = ("Users &amp; roles", "Tablets", "People &amp; access")
     for username, role in (("op", Role.OPS_OFFICER), ("mgr", Role.OPS_MANAGER), ("nobody", "")):
         client.force_login(make_user(username, role, pin=None, specimen=False))
         html = client.get("/dashboard/settings/").content.decode()

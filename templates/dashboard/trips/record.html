@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load voucher_extras %}
+{% block main_width %}max-w-7xl{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard:trips' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Trips</a>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-semibold">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</h1>
+  <span class="pill bg-blue-50 text-blue-800">{{ trip.get_stage_display }}</span>
+</div>
+
+<div class="card mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div><div class="text-sm text-slate-600">Driver</div><div class="font-semibold">{{ trip.driver.name }}</div></div>
+  <div><div class="text-sm text-slate-600">Truck</div><div class="font-semibold">{{ trip.truck.fleet_no }} · {{ trip.truck.registration }}</div><div class="text-sm text-slate-600">{{ trip.trailer_display }}</div></div>
+  <div><div class="text-sm text-slate-600">Route</div><div class="font-semibold">{{ trip.route.name }}</div></div>
+  <div><div class="text-sm text-slate-600">Customer</div><div class="font-semibold">{{ trip.customer.name }} · {{ trip.offload_point.name }}</div></div>
+  <div><div class="text-sm text-slate-600">Advance</div>
+    <div class="font-semibold">{% if summary.advance %}USD {{ summary.advance.USD|money }} + ZMW {{ summary.advance.ZMW|money }}{% else %}—{% endif %}</div></div>
+  <div><div class="text-sm text-slate-600">Paid out</div>
+    <div class="font-semibold">{% if summary.paid_out %}USD {{ summary.paid_out.notes|money }} + ZMW {{ summary.paid_out.kwacha_paid|whole }}{% else %}—{% endif %}</div></div>
+  <div><div class="text-sm text-slate-600">Shortage</div>
+    <div class="font-semibold">{% if summary.shortage and summary.shortage.has_figures %}{{ summary.shortage.chargeable|whole }} L · ZMW {{ summary.shortage.calculated_deduction|money }} · {{ summary.shortage.status|lower }}{% else %}—{% endif %}</div></div>
+  <div><div class="text-sm text-slate-600">Documents</div>
+    <div class="font-semibold">{% if summary.docs %}{{ summary.docs.0 }} of {{ summary.docs.1 }} received{% else %}—{% endif %}</div></div>
+</div>
+
+<div x-data="{ tab: (location.hash || '#overview').slice(1) }" x-init="$watch('tab', t => history.replaceState(null, '', '#' + t))">
+  <div class="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist">
+    {% for slug, label in tabs %}
+    <button type="button" role="tab" class="min-h-11 whitespace-nowrap px-4 font-medium" :class="tab === '{{ slug }}' ? 'border-b-2 border-blue-800 text-blue-800' : 'text-slate-700'" @click="tab = '{{ slug }}'">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <section x-show="tab === 'overview'">{% include "dashboard/trips/_record_overview.html" %}</section>
+  <section x-show="tab === 'briefing'" x-cloak>{% include "dashboard/trips/_record_briefing.html" with form=by_slug.briefing.form %}</section>
+  <section x-show="tab === 'petty-cash'" x-cloak>{% include "dashboard/trips/_record_voucher.html" with form=pettycash_form %}</section>
+  <section x-show="tab === 'shortage'" x-cloak>{% include "dashboard/trips/_record_shortage.html" with form=by_slug.shortage.form %}</section>
+  <section x-show="tab === 'documents'" x-cloak>{% include "dashboard/trips/_record_docs.html" with form=docs_form %}</section>
+  <section x-show="tab === 'log'" x-cloak>{% include "dashboard/trips/_signoff_log.html" %}</section>
+</div>
+
+<div class="card mt-6">
+  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-semibold">Typed PDFs for Myca</h2>
+    {% if any_pdf %}<a class="btn btn-secondary" href="{% url 'dashboard:trip_pack' trip.manifest_no %}">Download all (ZIP)</a>{% endif %}
+  </div>
+  <ul class="divide-y divide-slate-100">
+    {% for f in forms %}
+    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+      <span class="{% if not f.signed %}text-slate-400{% endif %}">{{ f.filename }}</span>
+      {% if f.signed %}<a class="inline-flex min-h-11 items-center font-medium text-blue-800 underline" href="{% url 'dashboard:trip_pdf' trip.manifest_no f.slug %}">Download</a>
+      {% else %}<span class="text-sm text-slate-500">Not fully signed</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

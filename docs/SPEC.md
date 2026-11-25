@@ -8,7 +8,7 @@ Myca exports (trucks, trailers, drivers, trip types, route budgets) and the agre
 |---|---|---|
 | Ops officer | Tablet | Starts trips, briefing, prepares petty cash, pays out, shortage, documents returned, closes trips |
 | Ops manager | Web dashboard (desktop; same pages work in a phone browser) | Approves petty cash, authorises shortages, resolves disputes, approves briefing overrides |
-| Admin | Web dashboard | Users, tablets, PIN resets, audit log. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
+| Admin | Web dashboard | Users, tablets, PIN resets. Only the Admin role sees these Settings cards; the Admin role also opens the Django admin site |
 | Driver | Tablet only, no account | Signs with a stylus on the ops officer's tablet |
 
 There is no cashier. The ops officer who prepares the voucher also pays out.
@@ -130,11 +130,10 @@ Top nav: **Trips · Approvals (badge) · Fleet · Settings**.
 - Trip record: summary, tabs per form, sign-off log (no fingerprint column), PDFs.
 - Fleet: Trucks · Trailers · Drivers tabs, a "look wrong" list of rows needing fixing, CSV import.
 - Settings: trip lists (routes & cost lines, trip types, customers, terminals, offload points, products),
-  shortage (loss allowance per product), briefing documents, to confirm (provisional entries), users & roles and tablets (Django admin site, staff only),
-  audit log (admin only; arrives with the trip record).
+  shortage (loss allowance per product), briefing documents, to confirm (provisional entries), users & roles and tablets (Django admin site, staff only).
 
 ## 13. Output
-- Typed PDF per signed form (WeasyPrint), with names, a signature image for every sign-off (driver and ops staff), times and a QR code linking to the trip record.
+- Typed PDF per signed form (WeasyPrint), with names, a signature image for every sign-off (driver and ops staff), times and the trip record link printed as text (a QR code is a later addition: it needs a QR library).
 - CSV export of trips and form data for Myca. No live Myca integration in the MVP.
 
 ## 14. Acceptance tests (use the real trip packs)

@@ -41,7 +41,7 @@ Run `/clear` between unrelated tasks so old context doesn't pile up.
 
 ## Stage 6 — Records and output (week 7)
 > Build the trip record page with the sign-off log (no fingerprint column), WeasyPrint PDFs per signed
-> form with a QR code to the record, a ZIP of the trip pack, and the CSV export (section 13).
+> form with the record link printed in the footer (QR code later), a ZIP of the trip pack, and the CSV export (section 13).
 
 ## Stage 7 — Hardening and pilot prep (week 8)
 > Make the tablet app installable (manifest + small service worker that caches static files only), add the

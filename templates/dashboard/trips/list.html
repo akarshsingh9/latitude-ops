@@ -1,7 +1,10 @@
 {% extends "dashboard/base.html" %}
 {% block main_width %}max-w-7xl{% endblock %}
 {% block content %}
-<h1 class="mb-4 text-2xl font-semibold">Trips</h1>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-semibold">Trips</h1>
+  <a id="export-csv" class="btn btn-secondary" href="{% url 'dashboard:trips_export' %}{% if export_query %}?{{ export_query }}{% endif %}">Export CSV</a>
+</div>
 {% if to_confirm %}
 <div class="mb-4 flex items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-amber-900">
   <span>{{ to_confirm }} new entr{{ to_confirm|pluralize:"y,ies" }} added from the tablet need confirming</span>

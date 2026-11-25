@@ -1,0 +1,54 @@
+{% extends "pdf/base.html" %}
+{% load record_extras %}
+{% block title %}{{ form.number }} petty cash voucher{% endblock %}
+{% block head %}
+<div style="text-align:center"><img src="{{ logo }}" alt="Latitude Trucking Limited" style="height:16mm"></div>
+<h1 style="text-align:center; text-decoration:underline; font-size:14pt; margin:2mm 0 3mm">PETTY CASH VOUCHER FORM</h1>
+{% endblock %}
+{% block content %}
+<table class="paper details">
+  <tr><th style="width:24mm">Truck</th><td style="width:50mm">{{ trip.truck.fleet_no }} · {{ trip.truck.registration }}</td>
+      <th style="width:24mm">Voucher no.</th><td><b>{{ form.number }}</b></td></tr>
+  <tr><th>Manifest no.</th><td><b>{{ trip.manifest_no }}</b></td><th>Driver</th><td><b>{{ trip.driver.name }}</b></td></tr>
+  <tr><th>Route</th><td colspan="3">{{ trip.route.name }}</td></tr>
+</table>
+<table class="paper" style="margin-top:3mm">
+  <thead>
+    <tr><th rowspan="2" style="text-align:center">DESCRIPTION</th><th colspan="2" style="text-align:center">AMOUNT</th></tr>
+    <tr><th class="amt" style="text-align:center">USD</th><th class="amt" style="text-align:center">ZMW</th></tr>
+  </thead>
+  <tbody>
+    {% for l in lines %}
+    <tr><td>{{ l.name|upper }}{% if l.display_note %} <span class="note">({{ l.display_note }})</span>{% endif %}</td>
+      <td class="amt">{% if l.currency == "USD" %}$ {{ l.amount|money }}{% endif %}</td>
+      <td class="amt">{% if l.currency == "ZMW" %}ZMW {{ l.amount|money }}{% endif %}</td></tr>
+    {% endfor %}
+    {% for _ in blank_rows %}<tr><td>&nbsp;</td><td></td><td></td></tr>{% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td style="border:none; text-align:right"><b><u>TOTAL:</u></b></td><td class="amt"><b>$ {{ totals.USD|money }}</b></td><td class="amt"><b>ZMW {{ totals.ZMW|money }}</b></td></tr>
+  </tfoot>
+</table>
+{% if breakdown %}
+<table class="payout" style="width:62mm; margin:2mm 0 0 auto">
+  <tr><td>USD notes</td><td class="right">$ {{ breakdown.notes|money }}</td></tr>
+  <tr><td>USD balance</td><td class="right">$ {{ breakdown.usd_balance|money }}</td></tr>
+  <tr><td>Rate</td><td class="right">{{ breakdown.rate|money }}</td></tr>
+  <tr><td>Kwacha for balance</td><td class="right">ZMW {{ breakdown.kwacha_for_balance|whole }}</td></tr>
+  <tr><td><b>Kwacha paid</b></td><td class="right"><b>ZMW {{ breakdown.kwacha_paid|whole }}</b></td></tr>
+</table>
+{% endif %}
+
+{% for caption, step, name in boxes %}
+<div class="paperbox">
+  <table class="inner">
+    <tr><td class="cap">{{ caption }}</td>
+      <td style="width:60mm">NAME: <b>{% with so=by_step|get_item:step %}{% if name %}{{ name }}{% else %}{{ so.signer_name }}{% endif %}{% endwith %}</b></td>
+      <td class="sigcell">SIGNATURE: {% with so=by_step|get_item:step %}{% if so.signature_image %}<img src="{{ so.signature_image|png_data_url }}" alt="Signature">{% endif %}{% endwith %}</td></tr>
+    <tr><td></td><td colspan="2">DATE: {% with so=by_step|get_item:step %}{% if so %}{{ so.server_time|date:"d-m-Y H:i" }} · {{ so.role_label }} · {% if so.method == "pin" %}PIN{% else %}drawn{% endif %}{% if so.device_label %} · {{ so.device_label }}{% endif %}{% endif %}{% endwith %}</td></tr>
+  </table>
+</div>
+{% endfor %}
+{% if not form.collector_is_driver %}<p class="note">Cash collected by {{ form.collector_name }} (NRC {{ form.collector_nrc }}) on behalf of {{ trip.driver.name }}.</p>{% endif %}
+{% endblock %}
+{% block signoffs %}{% endblock %}

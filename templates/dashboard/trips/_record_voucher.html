@@ -1,0 +1,18 @@
+{% load voucher_extras %}
+{% if form %}
+<div class="card overflow-x-auto">
+  <h2 class="mb-2 font-semibold">{{ form.number }}</h2>
+  <table class="w-full min-w-[28rem]">
+    <thead><tr><th class="th">Line</th><th class="th text-right">USD</th><th class="th text-right">ZMW</th></tr></thead>
+    <tbody>{% for l in form.lines.all %}{% if l.included %}<tr class="border-t border-slate-100"><td class="td">{{ l.name }}{% if l.display_note %} <span class="text-sm text-slate-500">· {{ l.display_note }}</span>{% endif %}</td>
+      <td class="td text-right">{% if l.currency == "USD" %}{{ l.amount|money }}{% endif %}</td><td class="td text-right">{% if l.currency == "ZMW" %}{{ l.amount|money }}{% endif %}</td></tr>{% endif %}{% endfor %}</tbody>
+    <tfoot><tr class="border-t-2 border-slate-800 font-semibold"><td class="td">Total</td><td class="td text-right">{{ summary.advance.USD|money }}</td><td class="td text-right">{{ summary.advance.ZMW|money }}</td></tr></tfoot>
+  </table>
+  {% with b=form.breakdown %}{% if b %}
+  <dl class="mt-3 space-y-1">
+    <div class="flex justify-between"><dt>USD notes</dt><dd>{{ b.notes|money }}</dd></div>
+    <div class="flex justify-between"><dt>USD balance × rate {{ b.rate|money_plain:2 }}</dt><dd>ZMW {{ b.kwacha_for_balance|whole }}</dd></div>
+    <div class="flex justify-between font-semibold"><dt>Kwacha paid</dt><dd>{{ b.kwacha_paid|whole }}</dd></div>
+  </dl>{% endif %}{% endwith %}
+</div>
+{% else %}<div class="card text-slate-600">No voucher yet.</div>{% endif %}

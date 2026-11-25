@@ -1,0 +1,15 @@
+<p class="mb-2 text-slate-600">Sign-offs cannot be edited or deleted. Changing a signed form cancels its signatures and any after them, and keeps both versions.</p>
+<div class="card overflow-x-auto p-0">
+  <table class="w-full min-w-[48rem]">
+    <thead class="bg-slate-50"><tr><th class="th">Server time</th><th class="th">Form</th><th class="th">Step</th><th class="th">Name</th><th class="th">Role</th><th class="th">Method</th><th class="th">Device</th><th class="th">Status</th></tr></thead>
+    <tbody>
+    {% for r in log %}
+      <tr class="border-t border-slate-200">
+        <td class="td">{{ r.time|date:"d M H:i" }}</td><td class="td">{{ r.form }}</td><td class="td">{{ r.step_label }}</td>
+        <td class="td">{{ r.name }}</td><td class="td">{{ r.role }}</td><td class="td">{{ r.method }}</td><td class="td">{{ r.device }}</td>
+        <td class="td">{% if r.status == "cancelled" %}<span class="pill pill-warn">Cancelled · {{ r.cancel_reason }}{% if r.cancel_time %} {{ r.cancel_time|date:"H:i" }}{% endif %}</span>{% else %}<span class="pill bg-blue-50 text-blue-800">✓ Valid</span>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td class="td py-6 text-center text-slate-500" colspan="8">Nothing signed yet</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

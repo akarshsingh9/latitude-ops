@@ -20,7 +20,7 @@ class User(AbstractUser):
 
     @property
     def is_admin(self):
-        """Admin-only areas (users, tablets, audit log): the Admin role, or a Django superuser."""
+        """Admin-only areas (users, tablets): the Admin role, or a Django superuser."""
         return self.role == Role.ADMIN or self.is_superuser
 
     def save(self, *args, **kwargs):

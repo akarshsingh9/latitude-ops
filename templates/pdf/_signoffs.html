@@ -1,0 +1,15 @@
+{% load record_extras %}
+<h2>Sign-offs</h2>
+<table>
+  <thead><tr><th>Step</th><th>Name</th><th>Role</th><th>Method</th><th>Device</th><th>Server time</th><th>Signature</th></tr></thead>
+  <tbody>
+  {% for item in signoffs %}{% with so=item.so %}
+    <tr>
+      <td>{{ item.label }}</td><td>{{ so.signer_name }}</td><td>{{ so.role_label }}</td>
+      <td>{% if so.method == "pin" %}PIN{% else %}Drawn{% endif %}</td><td>{{ so.device_label }}</td>
+      <td>{{ so.server_time|date:"d M Y H:i" }}</td>
+      <td class="sig">{% if so.signature_image %}<img src="{{ so.signature_image|png_data_url }}" alt="Signature of {{ so.signer_name }}">{% endif %}</td>
+    </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table>
