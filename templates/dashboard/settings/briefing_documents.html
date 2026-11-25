@@ -8,16 +8,21 @@
   {{ formset.management_form }}
   {{ formset.non_form_errors }}
   <div class="card space-y-2">
-    <div class="hidden grid-cols-[2fr_8rem_7rem_6rem] gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 md:grid">
-      <div>Document</div><div>Checked for</div><div>Sequence</div><div>In use</div>
+    <div class="hidden grid-cols-[2fr_8rem_7rem_6rem_6rem] gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 md:grid">
+      <div>Document</div><div>Checked for</div><div>Sequence</div><div>In use</div><div></div>
     </div>
     {% for form in formset %}
-    <div class="grid grid-cols-2 items-center gap-2 border-b border-slate-100 pb-2 md:grid-cols-[2fr_8rem_7rem_6rem]">
+    <div class="grid grid-cols-2 items-center gap-2 border-b border-slate-100 pb-2 md:grid-cols-[2fr_8rem_7rem_6rem_6rem]">
       {{ form.id }}
       <div class="col-span-2 md:col-span-1">{{ form.name }}{{ form.name.errors }}</div>
       <div>{{ form.applies_to }}</div>
       <div>{{ form.sort_order }}</div>
       <label class="flex min-h-11 items-center gap-2 text-sm">{{ form.active }} Active</label>
+      <div class="text-right">{% if form.instance.pk and request.user.can_delete_settings %}
+        {# Same form, other action: other rows' unsaved edits are not kept. #}
+        <button type="submit" class="btn btn-danger" formaction="{% url 'dashboard:briefing_document_delete' form.instance.pk %}" formnovalidate
+                onclick="return confirm('Delete {{ form.instance.name|escapejs }}? Briefings already started keep it. This cannot be undone.')">Delete</button>
+      {% endif %}</div>
       {% if form.non_field_errors %}<p class="col-span-2 text-sm text-red-700">{{ form.non_field_errors }}</p>{% endif %}
     </div>
     {% endfor %}

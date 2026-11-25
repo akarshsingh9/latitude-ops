@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.db import transaction
 from django.forms import formset_factory, modelformset_factory
 from django.http import Http404
@@ -15,7 +16,7 @@ from apps.catalog.models import (
 )
 from apps.fleet.models import DocumentType, Truck
 
-from ..decorators import dashboard_login_required
+from ..decorators import dashboard_login_required, settings_delete_required
 from ..forms import (
     BaseCostLineFormSet,
     CostLineForm,
@@ -98,6 +99,49 @@ def catalog_edit(request, slug, pk=None):
         "back_label": cfg["title"],
     }
     return render(request, "dashboard/form.html", context)
+
+
+# ---- deleting a value (ops manager and admin) ---------------------------------------------
+
+
+def _delete(request, entry, label, hint=""):
+    """Delete a Settings value nothing uses. Otherwise keep it and say what is using it."""
+    name = str(entry)
+    reason = services.delete_if_unused(entry)
+    if reason:
+        messages.error(request, f"Can't delete {label} {name}: {reason}.{hint}")
+    else:
+        messages.success(request, f"Deleted {name}.")
+
+
+@settings_delete_required
+@require_POST
+def catalog_delete(request, slug, pk):
+    cfg = _catalog(slug)
+    _delete(request, get_object_or_404(cfg["model"].objects.live(), pk=pk), cfg["one"])
+    return redirect("dashboard:catalog_list", slug=slug)
+
+
+@settings_delete_required
+@require_POST
+def route_delete(request, pk):
+    _delete(request, get_object_or_404(Route, pk=pk), "route")
+    return redirect("dashboard:routes")
+
+
+@settings_delete_required
+@require_POST
+def trip_type_delete(request, pk):
+    hint = " Edit it and untick Active to stop using it."
+    _delete(request, get_object_or_404(TripType, pk=pk), "trip type", hint)
+    return redirect("dashboard:trip_types")
+
+
+@settings_delete_required
+@require_POST
+def briefing_document_delete(request, pk):
+    _delete(request, get_object_or_404(DocumentType, pk=pk), "briefing document")
+    return redirect("dashboard:briefing_documents")
 
 
 # ---- routes and cost templates -------------------------------------------------------------

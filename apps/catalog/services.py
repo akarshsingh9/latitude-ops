@@ -1,11 +1,40 @@
 """Rules for the master data that more than one screen needs."""
 
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.utils import timezone
 
 from .models import CostLine, CostTemplate, Route
 
 LINE_FIELDS = ("name", "currency", "amount", "unit", "default_quantity", "note", "on_by_default")
+
+
+def delete_if_unused(entry):
+    """Delete a Settings value, unless something still uses it. Returns "" when it was deleted,
+    or the reason it wasn't ("used by 3 trips"). Trips, vouchers and merged entries keep their
+    links to a value, so a value that has history is never removed."""
+    try:
+        with transaction.atomic():
+            entry.delete()
+    except ProtectedError as error:
+        return "used by " + ", ".join(_usage(entry, error.protected_objects))
+    return ""
+
+
+def _usage(entry, protected):
+    """["3 trips", "1 voucher"]: what stops `entry` being deleted, counted by kind."""
+    merged = sum(isinstance(used, type(entry)) for used in protected)
+    others = {}
+    for used in protected:
+        if not isinstance(used, type(entry)):
+            others.setdefault(used._meta, []).append(used)
+    parts = [
+        f"{len(rows)} {meta.verbose_name if len(rows) == 1 else meta.verbose_name_plural}"
+        for meta, rows in others.items()
+    ]
+    if merged:
+        parts.append(f"{merged} other entr{'y' if merged == 1 else 'ies'} merged into it")
+    return parts
 
 
 def _line_key(values):

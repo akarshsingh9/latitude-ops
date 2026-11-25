@@ -22,7 +22,7 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
 - PINs hashed with Argon2; 5 wrong attempts locks that user's PIN until an admin resets it.
 - Idle tablet dims to a lock screen; any ops staff PIN unlocks it (not a login).
 - Dashboard users log in normally with their own account.
-- **Fleet and Settings are open to any signed-in dashboard user**, whatever their role (or none). There is no role check on those pages. Approvals and sign-offs still depend on role.
+- **Fleet and Settings are open to any signed-in dashboard user**, whatever their role (or none). There is no role check on viewing or editing those pages, with one exception: **deleting a Settings value is for the ops manager and admin only** (section 3). Approvals and sign-offs also depend on role.
 
 ## 3. Master data
 - **Trucks (horse):** fleet no (e.g. LT111), registration (CAM2465ZM), status. Show only fleet no + registration in pickers. Registration is not unique (Myca has duplicates); duplicates are flagged for fixing, not refused. A truck missing from the picker can be added on the tablet ("Not listed? Add ...") and starts provisional.
@@ -37,6 +37,7 @@ There is no cashier. The ops officer who prepares the voucher also pays out.
   (Diesel LSD, Petrol, …). Tablet dropdowns (these, and trucks) end with "Not listed? Add …", which creates a
   *provisional* entry. Anyone on the dashboard confirms it or merges it into an existing entry (Settings > To confirm).
   A merged entry is kept, pointing at the one that replaced it; nothing is deleted.
+- **Deleting a Settings value** (route, trip type, customer, terminal, offload point, product, briefing document): Delete button for the ops manager and admin only (checked on the server). A value that trips, vouchers or merged entries still use is refused with what uses it ("used by 3 trips"); for trip types the message suggests unticking Active. Deleting an unused route also removes its cost-line versions. Briefings already started keep their own copy of the document list.
 - **Trip types:** code, name, document list. Seed exactly these five (names from Myca); the admin can add more in
   Settings later. Every type lists the same 18 lines of Latitude paper sheet "Debrief: order of documents returned"
   (the same sheet is in the LT111, LT139 and LT056 packs), in this order: Latitude manifest, Latitude RCN, Loading

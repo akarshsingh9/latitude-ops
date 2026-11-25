@@ -18,7 +18,12 @@
         <td class="td">{{ trip_type.name }}{% if not trip_type.active %} <span class="pill">Inactive</span>{% endif %}</td>
         <td class="td text-sm"><div class="mb-1 font-medium">{{ required|length }}</div>{{ required|join:", " }}</td>
         <td class="td text-sm"><div class="mb-1 font-medium">{{ optional|length }}</div>{{ optional|join:", " }}</td>
-        <td class="td text-right"><a href="{% url 'dashboard:trip_type_edit' trip_type.pk %}" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-800 underline">Edit</a></td>
+        <td class="td whitespace-nowrap text-right">
+          <a href="{% url 'dashboard:trip_type_edit' trip_type.pk %}" class="btn btn-soft">Edit</a>
+          {% if request.user.can_delete_settings %}
+          <form method="post" action="{% url 'dashboard:trip_type_delete' trip_type.pk %}" class="ml-1 inline" onsubmit="return confirm('Delete trip type {{ trip_type.code|escapejs }}? This cannot be undone.')">{% csrf_token %}<button class="btn btn-danger">Delete</button></form>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>

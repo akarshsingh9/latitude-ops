@@ -23,6 +23,11 @@ class User(AbstractUser):
         """Admin-only areas (users, tablets): the Admin role, or a Django superuser."""
         return self.role == Role.ADMIN or self.is_superuser
 
+    @property
+    def can_delete_settings(self):
+        """Deleting a Settings value (route, customer, ...): ops manager, admin or superuser."""
+        return self.role == Role.OPS_MANAGER or self.is_admin
+
     def save(self, *args, **kwargs):
         # The Admin role is what opens the Django admin site (users, tablets, PIN resets).
         # Moving someone off the Admin role takes that access away again.
