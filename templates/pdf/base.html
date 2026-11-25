@@ -1,15 +1,42 @@
-<!doctype html>
+{% load record_extras %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <title>{% block title %}Latitude Trucking{% endblock %}</title>
   <style>
-    @page { size: A4; margin: 15mm; }
-    body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; color: #111; }
-    h1 { font-size: 16pt; margin: 0 0 8mm; }
+    @page { size: A4; margin: 14mm 14mm 18mm;
+      @bottom-left { content: "Trip record: {{ record_url|default:'' }}"; font-size: 7pt; color: #555; }
+      @bottom-right { content: "Printed {{ printed|date:'d M Y H:i'|default:'' }} · page " counter(page) " of " counter(pages); font-size: 7pt; color: #555; } }
+    body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt; color: #111; }
+    h1 { font-size: 15pt; margin: 0; }
+    h2 { font-size: 10.5pt; margin: 5mm 0 2mm; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 0.3mm solid #444; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+    th { background: #eee; font-weight: bold; }
+    .right { text-align: right; }
+    .head { display: flex; justify-content: space-between; border-bottom: 0.6mm solid #111; padding-bottom: 2mm; margin-bottom: 3mm; }
+    .co { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5mm; color: #333; }
+    .meta td { border: none; padding: 0.6mm 2mm 0.6mm 0; }
+    .sig { height: 14mm; }
+    .sig img { max-height: 13mm; max-width: 45mm; }
+    .note { font-size: 8pt; color: #444; }
+    table.paper th, table.paper td { border: 0.3mm solid #222; padding: 1mm 2mm; font-size: 9pt; }
+    table.paper td.amt, table.paper th.amt { width: 30mm; text-align: right; }
+    table.payout td { border: none; padding: 0.4mm 1mm; font-size: 8.5pt; }
+    .paperbox { border: 0.5mm solid #222; margin-top: 3mm; padding: 0 2mm; break-inside: avoid; }
+    table.inner td { border: none; padding: 1mm 2mm; }
+    table.inner td.cap { width: 32mm; font-weight: bold; }
+    table.inner td.sigcell { height: 12mm; }
+    table.inner td.sigcell img { max-height: 12mm; max-width: 45mm; vertical-align: middle; }
+    .box { border: 0.3mm solid #444; padding: 2mm 3mm; margin: 2mm 0; }
   </style>
 </head>
 <body>
+{% block head %}<div class="head">
+  <div><div class="co">Latitude Trucking · Lusaka, Zambia</div><h1>{% block heading %}{% endblock %}</h1></div>
+  <div style="text-align:right">Manifest <b>{{ trip.manifest_no }}</b><br>{{ trip.truck.fleet_no }} · {{ trip.truck.registration }}</div>
+</div>{% endblock %}
 {% block content %}{% endblock %}
+{% block signoffs %}{% include "pdf/_signoffs.html" %}{% endblock %}
 </body>
 </html>

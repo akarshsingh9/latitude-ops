@@ -1,0 +1,15 @@
+{% extends "pdf/base.html" %}
+{% load record_extras %}
+{% block title %}{{ trip.manifest_no }} documents returned{% endblock %}
+{% block heading %}Debrief: order of documents returned{% endblock %}
+{% block content %}
+<table class="meta">
+  <tr><td>Driver</td><td><b>{{ trip.driver.name }}</b></td><td>Trip type</td><td>{{ trip.trip_type.code }}</td></tr>
+</table>
+<table>
+  <thead><tr><th style="width:10mm">#</th><th>Document</th><th style="width:25mm">Received</th></tr></thead>
+  <tbody>
+  {% for i in form.items %}<tr><td>{{ forloop.counter }}</td><td>{{ i.name }}</td><td>{% if i.received %}Yes{% else %}No{% endif %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

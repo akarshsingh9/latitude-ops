@@ -1,0 +1,26 @@
+{% extends "pdf/base.html" %}
+{% load record_extras %}
+{% block title %}{{ trip.manifest_no }} declaration of shortage{% endblock %}
+{% block heading %}Declaration of shortage{% endblock %}
+{% block content %}
+<table class="meta">
+  <tr><td>Driver</td><td><b>{{ trip.driver.name }}</b></td><td>Product</td><td>{{ trip.product.name }}</td></tr>
+  <tr><td>Offload point</td><td>{{ trip.offload_point.name }}</td><td>Status</td><td>{{ form.status }}</td></tr>
+</table>
+<h2>Figures</h2>
+<table>
+  <tr><td>Loaded at 20°C</td><td class="right">{{ form.loaded_l|whole }} L</td></tr>
+  <tr><td>Offloaded at 20°C</td><td class="right">{{ form.offloaded_l|whole }} L</td></tr>
+  <tr><td>Loss</td><td class="right">{{ form.loss|whole }} L</td></tr>
+  <tr><td>Allowance ({{ form.allowance_pct.normalize }}%)</td><td class="right">{{ form.allowance|whole }} L</td></tr>
+  <tr><td><b>Chargeable</b></td><td class="right"><b>{{ form.chargeable|whole }} L</b></td></tr>
+  <tr><td>Fuel rate per litre</td><td class="right">ZMW {{ form.fuel_rate|money }}</td></tr>
+  <tr><td><b>Deduction</b></td><td class="right"><b>ZMW {{ form.deduction|money }}</b></td></tr>
+</table>
+{% if form.disputed %}
+<div class="box"><b>Driver disputed.</b> {{ form.dispute_reason }}<br>
+  Decision: <b>{{ form.resolution|capfirst }}</b>{% if form.resolution_note %} — {{ form.resolution_note }}{% endif %}</div>
+{% else %}
+<div class="box">{{ form.declaration_text }}</div>
+{% endif %}
+{% endblock %}

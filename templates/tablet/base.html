@@ -50,7 +50,7 @@
 {% block body %}
 <header class="sticky top-0 z-30 flex h-14 items-center justify-between bg-slate-800 px-6 text-white">
   <span class="flex items-center gap-4">
-    <a href="{% url 'tablet-home' %}" class="text-lg font-semibold">Latitude Ops</a>
+    <a href="{% url 'tablet-home' %}" class="text-lg font-semibold">Latitude Trucking</a>
     {% block header_extra %}{% endblock %}
   </span>
   {% if request.tablet %}<span>{{ request.tablet.display_name }}</span>{% endif %}

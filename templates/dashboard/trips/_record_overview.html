@@ -1,0 +1,15 @@
+{% load voucher_extras %}
+<div class="card">
+  <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div><dt class="text-sm text-slate-600">Trip type</dt><dd>{{ trip.trip_type.code }} · {{ trip.trip_type.name }}</dd></div>
+    <div><dt class="text-sm text-slate-600">Loading terminal</dt><dd>{{ trip.loading_terminal.name }}</dd></div>
+    <div><dt class="text-sm text-slate-600">Product</dt><dd>{{ trip.product.name }}</dd></div>
+    <div><dt class="text-sm text-slate-600">Litres ordered</dt><dd>{{ trip.litres_ordered|whole }}</dd></div>
+    <div><dt class="text-sm text-slate-600">Started</dt><dd>{{ trip.created_at|date:"d M Y H:i" }}</dd></div>
+  </dl>
+  <h2 class="mb-1 mt-4 font-semibold">Forms</h2>
+  <ul class="space-y-1">
+    {% for f in forms %}<li class="flex flex-wrap justify-between gap-2"><span>{{ f.label }}</span>
+      <span class="pill {% if f.signed %}bg-blue-50 text-blue-800{% else %}ring-1 ring-slate-300{% endif %}">{% if f.signed %}Fully signed{% elif f.form %}In progress{% else %}Not started{% endif %}</span></li>{% endfor %}
+  </ul>
+</div>

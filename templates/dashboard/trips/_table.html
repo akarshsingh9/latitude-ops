@@ -1,3 +1,4 @@
+{% load voucher_extras %}
 <table class="w-full min-w-[56rem]">
   <thead class="bg-slate-50"><tr>
     <th class="th">Manifest</th><th class="th">Fleet</th><th class="th">Driver</th><th class="th">Route</th>
@@ -6,15 +7,15 @@
   <tbody>
     {% for trip in trips %}
     <tr class="border-t border-slate-200">
-      <td class="td font-semibold">{{ trip.manifest_no }}</td>
+      <td class="td font-semibold"><a class="text-blue-800 underline" href="{% url 'dashboard:trip_record' trip.manifest_no %}">{{ trip.manifest_no }}</a></td>
       <td class="td">{{ trip.truck.fleet_no }}</td>
       <td class="td">{{ trip.driver.name }}</td>
       <td class="td">{{ trip.route.name }}</td>
       <td class="td"><span class="pill {% if trip.stage == 'briefing' %}ring-1 ring-slate-300 bg-white{% else %}bg-blue-50 text-blue-800{% endif %}">{{ trip.get_stage_display }}</span></td>
-      <td class="td text-slate-400">—</td>
-      <td class="td text-slate-400">—</td>
+      <td class="td">{% if trip.advance %}USD {{ trip.advance.USD|money }} + ZMW {{ trip.advance.ZMW|money }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+      <td class="td">{% if trip.shortage_text %}{{ trip.shortage_text }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
       <td class="td">{% if trip.last_signoff %}{{ trip.last_signoff.role_label }} · {{ trip.last_signoff.server_time|date:"d M H:i" }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
-      <td class="td text-slate-400">—</td>
+      <td class="td">{% if trip.stage != "briefing" %}<a class="font-medium text-blue-800 underline" href="{% url 'dashboard:trip_pack' trip.manifest_no %}">ZIP</a>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
     </tr>
     {% empty %}
     <tr><td class="td py-8 text-center text-slate-500" colspan="9">No trips</td></tr>

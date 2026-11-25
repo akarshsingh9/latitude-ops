@@ -1,0 +1,23 @@
+{% extends "pdf/base.html" %}
+{% load record_extras %}
+{% block title %}{{ trip.manifest_no }} briefing{% endblock %}
+{% block heading %}Departure briefing{% endblock %}
+{% block content %}
+<table class="meta">
+  <tr><td>Driver</td><td><b>{{ trip.driver.name }}</b></td><td>Route</td><td><b>{{ trip.route.name }}</b></td></tr>
+  <tr><td>Trailer</td><td>{{ trip.trailer_display }}</td><td>Customer</td><td>{{ trip.customer.name }}</td></tr>
+  <tr><td>Loading terminal</td><td>{{ trip.loading_terminal.name }}</td><td>Offload point</td><td>{{ trip.offload_point.name }}</td></tr>
+  <tr><td>Product</td><td>{{ trip.product.name }}</td><td>Litres ordered</td><td>{{ trip.litres_ordered }}</td></tr>
+  <tr><td>Phone (Zambia)</td><td>{{ form.phone_zambia }}</td><td>Phone (other)</td><td>{{ form.phone_other }}</td></tr>
+</table>
+{% for title, items in sections %}
+<h2>{{ title }}</h2>
+<table>
+  <thead><tr><th>Document</th><th>Valid</th><th>Expired</th><th>N/A</th></tr></thead>
+  <tbody>
+  {% for i in items %}<tr><td>{{ i.name }}</td><td>{% if i.mark == "valid" %}✔{% endif %}</td><td>{% if i.mark == "expired" %}✔{% endif %}</td><td>{% if i.mark == "na" %}✔{% endif %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+<p>{% if form.sop_explained %}☑{% else %}☐{% endif %} Cargo loading / offloading SOP explained</p>
+{% endblock %}

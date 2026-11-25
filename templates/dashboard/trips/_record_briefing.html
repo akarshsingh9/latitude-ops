@@ -1,0 +1,10 @@
+{% if form %}
+<div class="card overflow-x-auto">
+  <p class="mb-2 text-slate-600">Phone (Zambia) {{ form.phone_zambia|default:"—" }} · other {{ form.phone_other|default:"—" }} · SOP explained: {{ form.sop_explained|yesno:"yes,no" }}</p>
+  <table class="w-full min-w-[28rem]">
+    <thead><tr><th class="th">Document</th><th class="th">For</th><th class="th">Mark</th></tr></thead>
+    <tbody>{% for i in form.items %}<tr class="border-t border-slate-100"><td class="td">{{ i.name }}</td><td class="td">{{ i.applies_to|capfirst }}</td>
+      <td class="td">{% if i.mark == "expired" %}<span class="pill pill-warn">Expired</span>{% elif i.mark == "valid" %}Valid{% elif i.mark == "na" %}N/A{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% else %}<div class="card text-slate-600">No briefing yet.</div>{% endif %}
