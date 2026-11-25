@@ -107,8 +107,13 @@ def picker(field, selected=""):
     }
 
 
-def find_trips(q):
+def find_trips(q, *, closed=False):
+    """Open trips by default. Closed ones only show when the Closed view is chosen."""
     trips = Trip.objects.select_related("truck", "driver", "route")
+    if closed:
+        trips = trips.filter(stage=Trip.Stage.CLOSED)
+    else:
+        trips = trips.exclude(stage=Trip.Stage.CLOSED)
     q = (q or "").strip()
     if q:
         trips = trips.filter(
@@ -135,7 +140,8 @@ def edit_url(trip, voucher):
 @tablet_required
 def home(request):
     q = request.GET.get("q", "")
-    trips = list(find_trips(q).select_related("briefing", "voucher__sent_back_by"))
+    closed = request.GET.get("show") == "closed"
+    trips = list(find_trips(q, closed=closed).select_related("briefing", "voucher__sent_back_by"))
     for trip in trips:
         voucher = getattr(trip, "voucher", None)
         # The manager sent the voucher back and it hasn't been prepared again yet
@@ -155,6 +161,7 @@ def home(request):
     context = {
         "trips": trips,
         "q": q,
+        "closed": closed,
         "tiles": [
             ("Waiting for approval", stage_counts.get(Trip.Stage.APPROVAL, 0)),
             ("Ready to pay out", stage_counts.get(Trip.Stage.PAY_OUT, 0)),

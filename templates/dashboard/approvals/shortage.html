@@ -1,7 +1,7 @@
 {% extends "dashboard/base.html" %}
 {% load voucher_extras %}
 {% block content %}
-<a href="{% url 'dashboard:approvals' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Approvals</a>
+<a href="{% url 'dashboard:approvals' %}" class="btn btn-soft mb-3">‹ Approvals</a>
 <h1 class="text-2xl font-semibold">Shortage · {{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</h1>
 <p class="mb-4 text-slate-600">{{ trip.driver.name }} · {{ trip.product.name }} · {{ trip.offload_point.name }}</p>
 

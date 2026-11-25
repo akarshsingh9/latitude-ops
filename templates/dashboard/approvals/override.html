@@ -1,6 +1,6 @@
 {% extends "dashboard/base.html" %}
 {% block content %}
-<a href="{% url 'dashboard:approvals' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Approvals</a>
+<a href="{% url 'dashboard:approvals' %}" class="btn btn-soft mb-3">‹ Approvals</a>
 <h1 class="mb-4 text-2xl font-semibold">Briefing override · {{ override.doc_name }}</h1>
 <div class="card mb-4 space-y-1">
   <div><b>{{ trip.truck.fleet_no }}</b> · {{ trip.manifest_no }} · {{ trip.driver.name }}</div>

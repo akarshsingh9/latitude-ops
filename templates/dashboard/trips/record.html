@@ -2,7 +2,7 @@
 {% load voucher_extras %}
 {% block main_width %}max-w-7xl{% endblock %}
 {% block content %}
-<a href="{% url 'dashboard:trips' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Trips</a>
+<a href="{% url 'dashboard:trips' %}" class="btn btn-soft mb-3">‹ Trips</a>
 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
   <h1 class="text-2xl font-semibold">{{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</h1>
   <span class="pill bg-blue-50 text-blue-800">{{ trip.get_stage_display }}</span>
