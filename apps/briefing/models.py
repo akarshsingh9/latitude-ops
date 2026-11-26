@@ -69,13 +69,29 @@ class Briefing(SignableForm):
         return engine.next_step(self) is None
 
     @property
+    def petty_cash_submitted(self):
+        """The preparer has signed this trip's petty cash voucher, so it is with the Ops Head (or
+        approved, or paid). One query, using the same "signed on the current version and not
+        cancelled" rule as the voucher's own steps."""
+        from apps.pettycash.models import Voucher
+
+        return (
+            Voucher.objects.filter(trip_id=self.trip_id)
+            .filter(engine.step_signed(Voucher, "prepared"))
+            .exists()
+        )
+
+    @property
     def is_locked(self):
-        """A fully signed form is read-only until the officer confirms an edit from All trips.
-        Drafts are never locked."""
-        return not self.unlocked and self.is_signed
+        """Read-only. A signed form stays read-only until the officer confirms an edit from All
+        trips, and once the preparer has signed the petty cash voucher it is locked whatever that
+        says: the briefing can't change under a voucher that is waiting for approval. It opens
+        again only when that signature is cancelled (the Ops Head sends the voucher back, or the
+        officer edits the voucher). Drafts are never locked."""
+        return self.petty_cash_submitted or (not self.unlocked and self.is_signed)
 
     def unlock(self):
-        if self.is_signed:
+        if self.is_signed and not self.petty_cash_submitted:
             self.unlocked = True
             super().save(update_fields=["unlocked"])  # not an edit of the form's content
 
@@ -121,7 +137,7 @@ class Briefing(SignableForm):
         return missing
 
     def unapproved_expired(self):
-        """Expired items the ops manager hasn't approved an override for (SPEC 5)."""
+        """Expired items the Ops Head hasn't approved an override for (SPEC 5)."""
         missing = []
         for item in self.expired:
             last = self.overrides.filter(doc_id=item["doc"]).last()

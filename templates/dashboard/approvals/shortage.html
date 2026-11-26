@@ -1,8 +1,8 @@
 {% extends "dashboard/base.html" %}
 {% load voucher_extras %}
 {% block content %}
-<a href="{% url 'dashboard:approvals' %}" class="mb-3 inline-flex min-h-11 items-center font-medium text-blue-800">‹ Approvals</a>
-<h1 class="text-2xl font-semibold">{% if shortage.disputed %}Shortage dispute{% else %}Shortage{% endif %} · {{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</h1>
+<a href="{% url 'dashboard:approvals' %}" class="btn btn-soft mb-3">‹ Approvals</a>
+<h1 class="text-2xl font-semibold">Shortage · {{ trip.truck.fleet_no }} · {{ trip.manifest_no }}</h1>
 <p class="mb-4 text-slate-600">{{ trip.driver.name }} · {{ trip.product.name }} · {{ trip.offload_point.name }}</p>
 
 <div class="grid gap-4 lg:grid-cols-2">
@@ -18,8 +18,7 @@
     </dl>
     <div class="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900">
       <div>Deduction from driver pay</div>
-      <div class="text-2xl font-semibold">ZMW {{ shortage.calculated_deduction|money }}</div>
-      {% if shortage.resolution == "waived" %}<div class="mt-1 font-medium">Waived: nothing is deducted.</div>{% endif %}
+      <div class="text-2xl font-semibold">ZMW {{ shortage.deduction|money }}</div>
     </div>
   </div>
 
@@ -27,15 +26,11 @@
     <div class="card">
       <h2 class="mb-2 text-lg font-semibold">Declaration</h2>
       <p class="rounded-lg bg-slate-50 p-3">{{ declaration }}</p>
-      {% if shortage.disputed %}
-      <div class="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900"><b>Driver disputes:</b> {{ shortage.dispute_reason }}</div>
-      {% endif %}
     </div>
     <div class="card">
       <h2 class="mb-2 text-lg font-semibold">Sign-offs so far</h2>
       <ul class="space-y-1">
-        {% if driver_signoff %}<li class="flex flex-wrap justify-between gap-2"><span>Driver accepts · {{ driver_signoff.signer_name }}</span><span class="pill bg-blue-50 text-blue-800">✓ signed {{ driver_signoff.server_time|time:"H:i" }}</span></li>
-        {% elif shortage.disputed %}<li class="flex flex-wrap justify-between gap-2"><span>Driver</span><span class="pill pill-warn">Disputed</span></li>{% endif %}
+        {% if driver_signoff %}<li class="flex flex-wrap justify-between gap-2"><span>Driver accepts · {{ driver_signoff.signer_name }}</span><span class="pill bg-blue-50 text-blue-800">✓ signed {{ driver_signoff.server_time|time:"H:i" }}</span></li>{% endif %}
         {% if authorised %}<li class="flex flex-wrap justify-between gap-2"><span>Authorised · {{ authorised.signer_name }}</span><span class="pill bg-blue-50 text-blue-800">✓ PIN {{ authorised.server_time|time:"H:i" }}</span></li>
         {% elif open %}<li class="flex flex-wrap justify-between gap-2"><span>Authorised · you</span><span class="pill pill-warn">Waiting</span></li>{% endif %}
       </ul>
@@ -48,23 +43,14 @@
   {% if can_decide %}
   <form method="post" action="{% url 'dashboard:shortage_decide' shortage.pk %}" class="card mt-4 space-y-3">
     {% csrf_token %}
-    {% if shortage.disputed %}
-      <label class="block">Reason, needed to waive
-        <textarea name="note" rows="2" class="input mt-1"></textarea></label>
-    {% endif %}
     <label class="block">Your PIN
       <input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="input mt-1 max-w-40" required></label>
     <div class="flex flex-wrap gap-3">
-      {% if shortage.disputed %}
-        <button name="action" value="upheld" class="btn h-12 bg-blue-800">Uphold: deduct ZMW {{ shortage.calculated_deduction|money }}</button>
-        <button name="action" value="waived" class="btn btn-secondary h-12">Waive: no deduction</button>
-      {% else %}
-        <button name="action" value="authorise" class="btn h-12 bg-blue-800">Authorise</button>
-      {% endif %}
+      <button name="action" value="authorise" class="btn h-12 bg-blue-800">Authorise</button>
     </div>
   </form>
   {% else %}
-  <div class="card mt-4 text-slate-600">Only the ops manager can authorise this.</div>
+  <div class="card mt-4 text-slate-600">Only the Ops Head can authorise this.</div>
   {% endif %}
 {% endif %}
 {% endblock %}

@@ -102,7 +102,7 @@ def test_only_the_ops_manager_can_decide(client, officer, request_override):
     _, _, override = request_override
     client.force_login(officer)
     assert (
-        "Only the ops manager"
+        "Only the Ops Head"
         in client.get(reverse("dashboard:override", args=[override.pk])).content.decode()
     )
     response = client.post(

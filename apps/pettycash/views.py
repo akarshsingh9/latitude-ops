@@ -13,7 +13,7 @@ from .services import VoucherError
 
 STEP_LABELS = {
     "prepared": "Prepared",
-    "approved": "Approved · ops manager, dashboard",
+    "approved": "Approved · Ops Head, dashboard",
     "paid_driver": "Driver signs",
     "paid_officer": "Paid out · paying officer",
 }
@@ -193,7 +193,7 @@ def payout_collector(request, trip_id):
 @tablet_required
 @require_POST
 def payout_sign(request, trip_id):
-    """The driver's signature. The paying officer's PIN follows in a pop-up."""
+    """The driver's signature. The paying Ops Manager's PIN follows in a pop-up."""
     trip, voucher = _trip_and_voucher(trip_id)
     if voucher is None:
         return HttpResponse(status=404)

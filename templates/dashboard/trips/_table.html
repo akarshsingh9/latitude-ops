@@ -14,7 +14,7 @@
       <td class="td"><span class="pill {% if trip.stage == 'briefing' %}ring-1 ring-slate-300 bg-white{% else %}bg-blue-50 text-blue-800{% endif %}">{{ trip.get_stage_display }}</span></td>
       <td class="td">{% if trip.advance %}USD {{ trip.advance.USD|money }} + ZMW {{ trip.advance.ZMW|money }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
       <td class="td">{% if trip.shortage_text %}{{ trip.shortage_text }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
-      <td class="td">{% if trip.last_signoff %}{{ trip.last_signoff.role_label }} · {{ trip.last_signoff.server_time|date:"d M H:i" }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+      <td class="td">{% if trip.last_signoff %}{{ trip.last_signoff.signer_name }} · {{ trip.last_signoff.server_time|date:"d M H:i" }}{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
       <td class="td">{% if trip.stage != "briefing" %}<a class="font-medium text-blue-800 underline" href="{% url 'dashboard:trip_pack' trip.manifest_no %}">ZIP</a>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
     </tr>
     {% empty %}
@@ -22,3 +22,15 @@
     {% endfor %}
   </tbody>
 </table>
+{% if page.paginator.count > 0 %}
+<nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-3" aria-label="Pages">
+  <span class="text-slate-600">Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+  {% if page.paginator.num_pages > 1 %}
+  <span class="flex items-center gap-2">
+    {% if page.has_previous %}<a class="btn btn-soft" href="?{{ pager_query }}page={{ page.previous_page_number }}" hx-get="{% url 'dashboard:trips' %}?{{ pager_query }}page={{ page.previous_page_number }}" hx-target="#trips-table" hx-swap="innerHTML" hx-push-url="?{{ pager_query }}page={{ page.previous_page_number }}">‹ Previous</a>{% endif %}
+    <span class="px-2 text-slate-600">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn bg-blue-800 active:bg-blue-900" href="?{{ pager_query }}page={{ page.next_page_number }}" hx-get="{% url 'dashboard:trips' %}?{{ pager_query }}page={{ page.next_page_number }}" hx-target="#trips-table" hx-swap="innerHTML" hx-push-url="?{{ pager_query }}page={{ page.next_page_number }}">Next ›</a>{% endif %}
+  </span>
+  {% endif %}
+</nav>
+{% endif %}

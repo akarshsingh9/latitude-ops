@@ -67,7 +67,7 @@ class DocsReturn(SignableForm):
         """The trip can close with any documents missing; only an open shortage holds it."""
         shortage = getattr(self.trip, "shortage", None)
         if step_name == "officer" and shortage is not None and shortage.is_open:
-            return "The declaration of shortage still needs the ops manager."
+            return "The declaration of shortage still needs the Ops Head."
         return ""
 
     def after_signoff(self, signoff):

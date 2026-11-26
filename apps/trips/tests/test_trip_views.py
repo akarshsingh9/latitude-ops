@@ -241,3 +241,30 @@ def test_closed_picker_shows_the_current_choice_when_editing(tablet_client, make
     trip = make_trip()
     page = tablet_client.get(reverse("edit-trip", args=[trip.pk])).content.decode()
     assert trip.driver.name in page and str(trip.truck) in page and trip.trailer_display in page
+
+
+def test_home_hides_closed_trips_until_the_closed_view_is_chosen(tablet_client, make_trip):
+    make_trip("F26795")
+    closed = make_trip("FL26506")
+    Trip.objects.filter(pk=closed.pk).update(stage=Trip.Stage.CLOSED)
+
+    default = tablet_client.get("/").content.decode()
+    assert "F26795" in default and "FL26506" not in default
+    assert ">Closed<" in default  # the toggle and the tile are still there
+
+    shown = tablet_client.get("/", {"show": "closed"}).content.decode()
+    assert "FL26506" in shown and "F26795" not in shown
+
+
+def test_home_search_keeps_the_closed_view(tablet_client, make_trip):
+    open_trip = make_trip("F26795")
+    closed = make_trip("FL26506")
+    Trip.objects.filter(pk=closed.pk).update(stage=Trip.Stage.CLOSED)
+    params = {"show": "closed", "q": "F"}
+    found = tablet_client.get("/", params, HTTP_HX_REQUEST="true").content.decode()
+    assert "FL26506" in found and open_trip.manifest_no not in found
+    # An open trip's driver is not found while looking at Closed
+    other = tablet_client.get(
+        "/", {"show": "closed", "q": open_trip.driver.name}, HTTP_HX_REQUEST="true"
+    ).content.decode()
+    assert "F26795" not in other

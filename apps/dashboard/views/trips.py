@@ -1,5 +1,6 @@
 from datetime import date, datetime, time, timedelta
 
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -13,6 +14,8 @@ from apps.trips.models import Trip
 
 from ..decorators import dashboard_login_required
 from .settings import PROVISIONAL
+
+PAGE_SIZE = 25
 
 
 def _parse_date(text):
@@ -60,11 +63,17 @@ def last_signoffs(trips):
     for voucher in Voucher.objects.filter(trip__in=trips):
         owner[("pettycash", voucher.pk)] = voucher.trip_id
     latest = {}
-    signoffs = SignOff.objects.filter(
-        form_type__in=("briefing", "pettycash"),
-        form_id__in={form_id for _, form_id in owner},
-        cancellation__isnull=True,
-    ).order_by("server_time")
+    # Only the name, role and time are shown here. The signature images (up to 200 KB each) are
+    # for the PDFs and are never loaded for this list.
+    signoffs = (
+        SignOff.objects.filter(
+            form_type__in=("briefing", "pettycash"),
+            form_id__in={form_id for _, form_id in owner},
+            cancellation__isnull=True,
+        )
+        .defer("signature_image")
+        .order_by("server_time")
+    )
     for so in signoffs:
         trip_id = owner.get((so.form_type, so.form_id))
         if trip_id is not None:
@@ -74,11 +83,14 @@ def last_signoffs(trips):
 
 @dashboard_login_required
 def trips(request):
-    rows = list(
+    paginator = Paginator(
         filtered_trips(request.GET)
         .select_related("briefing", "voucher", "shortage")
-        .prefetch_related("voucher__lines")
+        .prefetch_related("voucher__lines"),
+        PAGE_SIZE,
     )
+    page = paginator.get_page(request.GET.get("page"))  # a bad or too-high page gives a real one
+    rows = list(page.object_list)
     latest = last_signoffs(rows)
     for trip in rows:
         trip.last_signoff = latest.get(trip.pk)
@@ -91,12 +103,16 @@ def trips(request):
             else ""
         )
     to_confirm = sum(model.objects.to_confirm().count() for model, _ in PROVISIONAL.values())
+    filters = request.GET.copy()
+    filters.pop("page", None)  # the pager links and the CSV export carry the filters, not the page
     context = {
         "trips": rows,
+        "page": page,
         "to_confirm": to_confirm,
         "stages": Trip.Stage.choices,
         "params": request.GET,
-        "export_query": request.GET.urlencode(),
+        "export_query": filters.urlencode(),
+        "pager_query": filters.urlencode() + "&" if filters else "",
     }
     template = (
         "dashboard/trips/_table.html"

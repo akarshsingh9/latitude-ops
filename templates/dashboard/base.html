@@ -17,6 +17,9 @@
   </nav>
 </header>
 <main class="mx-auto {% block main_width %}max-w-6xl{% endblock %} p-4">
+  {% for message in messages %}
+  <p role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}" class="mb-4 rounded-lg p-3 font-medium {% if message.tags == 'error' %}bg-red-50 text-red-800{% else %}bg-blue-50 text-blue-800{% endif %}">{{ message }}</p>
+  {% endfor %}
   {% block content %}{% endblock %}
 </main>
 <div id="modal"></div>

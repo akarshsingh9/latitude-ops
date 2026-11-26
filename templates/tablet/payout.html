@@ -10,7 +10,7 @@
 {# After the driver signs, the officer's PIN is asked for straight away. #}
 <div hx-get="{% url 'signoff-modal' 'pettycash' voucher.pk 'paid_officer' %}" hx-trigger="driver-signed from:body" hx-target="#modal"></div>
 <script>
-  // The paying officer's PIN pop-up is the last step: when it is done the voucher is paid out.
+  // The paying Ops Manager's PIN pop-up is the last step: when it is done the voucher is paid out.
   document.body.addEventListener("signoff-done", function () {
     window.location.href = "{% url 'petty-cash' trip.pk %}";
   });

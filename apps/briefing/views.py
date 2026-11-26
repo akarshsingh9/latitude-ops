@@ -32,6 +32,7 @@ def _context(trip, briefing):
         "trip": trip,
         "briefing": briefing,
         "locked": briefing.is_locked,
+        "petty_cash_submitted": briefing.petty_cash_submitted,
         "marks": [("valid", "Valid"), ("expired", "Expired"), ("na", "N/A")],
         "truck_items": [i for i in items if i["applies_to"] == "truck"],
         "driver_items": [i for i in items if i["applies_to"] == "driver"],
@@ -132,7 +133,8 @@ def override(request, trip_id, doc_id):
 @tablet_required
 @require_POST
 def unlock(request, trip_id):
-    """All trips > Edit signed form, after the officer confirmed in the pop-up there."""
+    """All trips > Edit signed form, after the officer confirmed in the pop-up there. Refused (and
+    nothing changes) once the preparer has signed the petty cash voucher."""
     trip, form = _briefing(trip_id)
     form.unlock()
     return redirect("briefing", trip_id=trip.pk)

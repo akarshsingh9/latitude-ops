@@ -11,23 +11,30 @@
 <style>
   #net-busy { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 60; display: none; background: linear-gradient(90deg, transparent, #1d4ed8, transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: net-busy 1s linear infinite; }
   body.busy #net-busy { display: block; }
-  /* While a request is running, buttons in forms and pop-ups can't be tapped twice. */
-  body.busy #modal button[type=submit], body.busy form.htmx-request button { opacity: .6; pointer-events: none; }
+  /* While a form's own request is running its buttons can't be tapped twice. htmx adds and removes
+     .htmx-request itself, so this can never get stuck. It must not depend on body.busy: that is
+     only the progress bar, and a pop-up's Sign button once stayed greyed out because of it. */
+  form.htmx-request button { opacity: .6; pointer-events: none; }
   #net-error { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 70; display: none; }
   @keyframes net-busy { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 </style>
 <script>
   // A slow connection: show that something is happening, and say so when a request fails.
   (function () {
-    var running = 0;
+    // Busy = some element still has htmx's own .htmx-request class. Not a counter: htmx:afterRequest
+    // doesn't reach the document when the element that asked was replaced by the swap, so a counter
+    // could stay above zero for good. This is re-checked after every swap and every few seconds.
+    function sync() {
+      document.body.classList.toggle("busy", !!document.querySelector(".htmx-request"));
+    }
     document.addEventListener("htmx:beforeRequest", function () {
-      running += 1; document.body.classList.add("busy");
+      document.body.classList.add("busy");
       document.getElementById("net-error").style.display = "none";
     });
-    document.addEventListener("htmx:afterRequest", function () {
-      running = Math.max(0, running - 1);
-      if (!running) { document.body.classList.remove("busy"); }
+    ["htmx:afterRequest", "htmx:afterSwap", "htmx:afterSettle", "htmx:responseError"].forEach(function (name) {
+      document.addEventListener(name, function () { setTimeout(sync, 0); });
     });
+    setInterval(sync, 2000);
     function failed() { document.getElementById("net-error").style.display = "block"; }
     document.addEventListener("htmx:sendError", failed);
     document.addEventListener("htmx:timeout", failed);

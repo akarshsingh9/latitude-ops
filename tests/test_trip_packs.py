@@ -249,42 +249,22 @@ def test_lt056_f26739_with_fuel_top_up_and_health_fee(replay):
     assert row["shortage_status"] == ""
 
 
-def test_lt139_f26744_disputed_shortage(replay):
+def test_lt139_f26744_unsigned_shortage_is_discarded(replay):
     trip = replay.start("F26744", "LT139", "CAM1002ZM", "LTF139")  # placeholder registration
     replay.brief(trip)
     voucher = replay.voucher(trip, "19.60")
     replay.approve(voucher)
     replay.pay_out(voucher)
 
-    # placeholder litres and fuel rate: SPEC gives only "disputed by driver" for LT139
+    # placeholder litres and fuel rate. The driver doesn't sign, so the shortage holds the trip
+    # until the officer discards it (disputes were removed from the MVP).
     shortage, _ = replay.record_shortage(trip, "38000", "37800", "33.27")
     assert shortage.chargeable == 86
-    response = replay.tablet.post(
-        reverse("shortage-dispute", args=[trip.pk]), {"reason": "Meter reading wrong"}
-    )
-    assert response.status_code == 200
-    shortage.refresh_from_db()
-    # Acceptance test 5: in the manager's queue, nothing deducted until resolved
-    assert shortage.disputed and shortage.deduction is None
-    queue = replay.dashboard.get(reverse("dashboard:approvals")).content.decode()
-    assert "Meter reading wrong" in queue
-
     docs = replay.documents(trip, received=18)
     replay.close_refused(docs)
-    refused = replay.dashboard.post(
-        reverse("dashboard:shortage_decide", args=[shortage.pk]),
-        {"action": Shortage.WAIVED, "note": "", "pin": "1234"},
-    )
-    assert refused.status_code == 400  # waiving needs a reason
-    replay.dashboard.post(
-        reverse("dashboard:shortage_decide", args=[shortage.pk]),
-        {"action": Shortage.WAIVED, "note": "Depot meter fault confirmed", "pin": "1234"},
-    )
-    shortage.refresh_from_db()
-    assert shortage.is_authorised and shortage.status == "Waived"
-    assert not shortage.deduction  # waived: nothing is deducted
+    replay.tablet.post(reverse("shortage-discard", args=[trip.pk]))
+    assert not Shortage.objects.filter(trip=trip).exists()
     replay.close(docs)
 
-    _, row = replay.outputs(trip, ["briefing", "petty-cash", "shortage", "documents-returned"])
-    assert row["shortage_status"] == "Waived"
-    assert row["shortage_deduction_zmw"] in ("", "0", "0.00")
+    _, row = replay.outputs(trip, ["briefing", "petty-cash", "documents-returned"])
+    assert row["shortage_status"] == ""

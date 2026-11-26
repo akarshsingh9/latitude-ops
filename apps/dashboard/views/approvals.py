@@ -53,11 +53,11 @@ def _waiting():
     for sh in Shortage.awaiting_manager():
         items.append(
             {
-                "kind": "Shortage dispute" if sh.disputed else "Shortage",
+                "kind": "Shortage",
                 "url": reverse("dashboard:shortage", args=[sh.pk]),
                 "trip": sh.trip,
-                "summary": f"{sh.chargeable:,} L · ZMW {sh.calculated_deduction:,.2f}",
-                "detail": sh.dispute_reason if sh.disputed else "Driver accepted and signed",
+                "summary": f"{sh.chargeable:,} L · ZMW {sh.deduction:,.2f}",
+                "detail": "Driver accepted and signed",
                 "time": sh.waiting_since(),
             }
         )
@@ -119,7 +119,7 @@ def _done():
                 "url": reverse("dashboard:shortage", args=[sh.pk]),
                 "trip": sh.trip,
                 "summary": f"{sh.status} by {so.signer_name}",
-                "detail": sh.resolution_note,
+                "detail": "",
                 "time": so.server_time,
             }
         )
@@ -128,7 +128,7 @@ def _done():
 
 @dashboard_login_required
 def approvals(request):
-    """The manager queue: petty cash vouchers, briefing overrides, shortages (and disputes)."""
+    """The manager queue: petty cash vouchers, briefing overrides, shortages."""
     tab = "done" if request.GET.get("tab") == "done" else "waiting"
     waiting = _waiting()
     return render(
@@ -219,7 +219,7 @@ def voucher_decide(request, pk):
         Voucher.objects.select_related("trip__truck", "trip__driver", "trip__route"), pk=pk
     )
     if not _can_decide(request.user):
-        return _voucher_page(request, voucher, "Only the ops manager can decide this.", 403)
+        return _voucher_page(request, voucher, "Only the Ops Head can decide this.", 403)
     step = engine.next_step(voucher)
     if step is None or step.name != "approved":
         return _voucher_page(request, voucher, "This voucher is no longer waiting.", 409)
@@ -274,7 +274,7 @@ def override_decide(request, pk):
         return render(
             request,
             "dashboard/approvals/override.html",
-            _context(request, override, "Only the ops manager can decide this."),
+            _context(request, override, "Only the Ops Head can decide this."),
             status=403,
         )
     if not ctx["open"]:
@@ -314,7 +314,7 @@ def override_decide(request, pk):
     return redirect("dashboard:approvals")
 
 
-# --- shortages and disputes --------------------------------------------------------------------
+# --- shortages --------------------------------------------------------------------
 
 
 def _shortage_context(request, shortage, error=""):
@@ -357,24 +357,18 @@ def shortage_detail(request, pk):
 @dashboard_login_required
 @require_POST
 def shortage_decide(request, pk):
-    """Authorise a shortage the driver signed, or uphold / waive one the driver disputed."""
+    """Authorise a shortage the driver signed."""
     shortage = _get_shortage(pk)
     if not _can_decide(request.user):
-        return _shortage_page(request, shortage, "Only the ops manager can decide this.", 403)
+        return _shortage_page(request, shortage, "Only the Ops Head can decide this.", 403)
     step = engine.next_step(shortage)
     if step is None or step.name != "authorised":
         return _shortage_page(request, shortage, "This shortage is no longer waiting.", 409)
     pin = request.POST.get("pin", "")
     try:
-        if shortage.disputed:
-            action = request.POST.get("action")
-            if action not in (Shortage.UPHELD, Shortage.WAIVED):
-                return _shortage_page(request, shortage, "Choose uphold or waive.", 400)
-            shortage.resolve(request.user, action, request.POST.get("note", ""), pin)
-        else:
-            engine.sign(
-                shortage, "authorised", signer_user=request.user, pin=pin, device_label="Dashboard"
-            )
+        engine.sign(
+            shortage, "authorised", signer_user=request.user, pin=pin, device_label="Dashboard"
+        )
     except engine.SignOffRefused as refusal:
         shortage = _get_shortage(pk)  # a refused PIN leaves nothing behind
         return _shortage_page(request, shortage, str(refusal), 400)

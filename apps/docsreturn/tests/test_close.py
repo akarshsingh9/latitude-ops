@@ -55,11 +55,11 @@ def test_open_shortage_blocks_close(docs, officer):
         close(docs, officer)
 
 
-def test_trip_closes_once_the_shortage_is_authorised(docs, officer, manager):
+def test_trip_closes_once_the_shortage_is_authorised(docs, officer, manager, png):
     shortage = Shortage.start(docs.trip)
     shortage.loaded_l, shortage.offloaded_l, shortage.fuel_rate = 38669, 38484, Decimal("33.27")
     shortage.save()
-    shortage.dispute("x")
-    shortage.resolve(manager, "waived", "Meter fault", "1234")
+    engine.sign(shortage, "driver", signature_png=png)
+    engine.sign(shortage, "authorised", signer_user=manager, pin="1234")
     close(docs, officer)
     assert docs.is_signed

@@ -1,13 +1,18 @@
 {% extends "tablet/base.html" %}
 {% block content %}
 <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-  <h1 class="text-3xl font-semibold">Open trips</h1>
-  <div class="flex flex-1 items-center justify-end gap-3">
+  <h1 class="text-3xl font-semibold">{% if closed %}Closed trips{% else %}Open trips{% endif %}</h1>
+  <div class="flex flex-1 flex-wrap items-center justify-end gap-3">
+    <div class="flex shrink-0 overflow-hidden rounded-lg ring-1 ring-slate-300" role="group" aria-label="Show">
+      <a href="{% url 'tablet-home' %}" class="flex h-12 items-center px-5 text-lg font-medium {% if not closed %}bg-blue-800 text-white{% else %}bg-white{% endif %}" {% if not closed %}aria-current="true"{% endif %}>Open</a>
+      <a href="{% url 'tablet-home' %}?show=closed" class="flex h-12 items-center px-5 text-lg font-medium {% if closed %}bg-blue-800 text-white{% else %}bg-white{% endif %}" {% if closed %}aria-current="true"{% endif %}>Closed</a>
+    </div>
     <input type="search" name="q" value="{{ q }}" placeholder="Search fleet, manifest or driver"
-           class="input w-full max-w-sm" autocomplete="off"
+           class="input min-w-[14rem] max-w-sm flex-1" autocomplete="off"
            hx-get="{% url 'tablet-home' %}" hx-trigger="input changed delay:250ms, search"
-           hx-target="#trip-rows" hx-swap="innerHTML">
-    <a href="{% url 'start-trip' %}" class="btn bg-blue-800 px-6 text-lg">+ New trip</a>
+           hx-include="[name=show]" hx-target="#trip-rows" hx-swap="innerHTML">
+    <input type="hidden" name="show" value="{% if closed %}closed{% endif %}">
+    <a href="{% url 'start-trip' %}" class="btn shrink-0 whitespace-nowrap bg-blue-800 px-6 text-lg">+ New trip</a>
   </div>
 </div>
 <div class="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">

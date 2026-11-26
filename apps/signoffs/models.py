@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models, transaction
 from django.db.models import DateTimeField, Func
 
+from apps.accounts.models import Role
+
 from .fingerprint import fingerprint
 
 
@@ -52,7 +54,11 @@ class SignOff(models.Model):
 
     @property
     def role_label(self):
-        return self.role.replace("_", " ").capitalize()
+        """The role as people read it ("Ops Head"), also for rows saved before a rename."""
+        try:
+            return Role(self.role).label
+        except ValueError:  # "driver" and anything else that is not an account role
+            return self.role.replace("_", " ").capitalize()
 
 
 class SignOffCancellation(models.Model):
@@ -124,7 +130,7 @@ class SignableForm(models.Model):
         """Called inside engine.sign()'s transaction once the sign-off row exists."""
 
     def skipped_steps(self):
-        """Steps that don't need signing right now (e.g. the driver's, once they dispute)."""
+        """Steps that don't need signing right now."""
         return set()
 
     def signature_signer_name(self, step_name):

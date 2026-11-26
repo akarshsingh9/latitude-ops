@@ -15,7 +15,12 @@
       <tr>
         <td class="td font-medium">{{ row.name }}{% if row.is_provisional %} <a href="{% url 'dashboard:to_confirm' %}" class="pill pill-warn">To confirm</a>{% endif %}</td>
         {% if slug == "offload-points" %}<td class="td">{{ row.get_kind_display }}</td>{% elif slug == "products" %}<td class="td">{{ row.loss_allowance_pct|floatformat:"-3" }}%</td>{% endif %}
-        <td class="td text-right"><a href="{% url 'dashboard:catalog_edit' slug row.pk %}" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-800 underline">Edit</a></td>
+        <td class="td whitespace-nowrap text-right">
+          <a href="{% url 'dashboard:catalog_edit' slug row.pk %}" class="btn btn-soft">Edit</a>
+          {% if request.user.can_delete_settings %}
+          <form method="post" action="{% url 'dashboard:catalog_delete' slug row.pk %}" class="ml-1 inline" onsubmit="return confirm('Delete {{ row.name|escapejs }}? This cannot be undone.')">{% csrf_token %}<button class="btn btn-danger">Delete</button></form>
+          {% endif %}
+        </td>
       </tr>
       {% empty %}
       <tr><td class="td text-slate-500" colspan="3">Nothing here yet.</td></tr>

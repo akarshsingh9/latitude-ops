@@ -24,7 +24,14 @@
           <p class="text-sm text-slate-600">{{ route.get_source_display }}{% if current %} · version {{ current.version }}{% else %} · no lines yet{% endif %}</p>
           {% if saved_message %}<p class="mt-1 text-sm font-medium text-blue-800">{{ saved_message }}</p>{% endif %}
         </div>
-        <button class="btn">Save as version {{ next_version }}</button>
+        <div class="flex flex-wrap items-center gap-2">
+          {% if request.user.can_delete_settings %}
+          {# Same form, other action: the lines typed here are ignored. #}
+          <button type="submit" class="btn btn-danger" formaction="{% url 'dashboard:route_delete' route.pk %}" formnovalidate
+                  onclick="return confirm('Delete route {{ route.name|escapejs }} and all its cost line versions? This cannot be undone.')">Delete route</button>
+          {% endif %}
+          <button class="btn">Save as version {{ next_version }}</button>
+        </div>
       </div>
       {% if formset.non_form_errors %}<p class="mb-2 text-sm text-red-700">{{ formset.non_form_errors }}</p>{% endif %}
       {% include "dashboard/settings/_cost_line_editor.html" %}

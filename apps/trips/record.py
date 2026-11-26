@@ -80,11 +80,6 @@ def trip_forms(trip):
 
 
 def step_label(form_type, step, form=None):
-    if form_type == "shortage" and step == "authorised" and form is not None:
-        if form.resolution == form.WAIVED:
-            return "Waived"
-        if form.resolution == form.UPHELD:
-            return "Upheld"
     return STEP_LABELS.get(form_type, {}).get(step, step.replace("_", " ").capitalize())
 
 

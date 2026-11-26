@@ -30,6 +30,14 @@ html {
   .btn-secondary {
     @apply bg-white text-slate-800 ring-1 ring-slate-300 active:bg-slate-100;
   }
+  /* Navigation buttons (back links, pager): blue-tinted so they read as tappable, not as plain text. */
+  .btn-soft {
+    @apply bg-blue-50 font-semibold text-blue-800 ring-1 ring-blue-300 hover:bg-blue-100 active:bg-blue-200;
+  }
+  /* Delete: red text and ring on white, so it is clear but not the loudest thing on the page. */
+  .btn-danger {
+    @apply bg-white font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50 active:bg-red-100;
+  }
   .input {
     @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base;
   }

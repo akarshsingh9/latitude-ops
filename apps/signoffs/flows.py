@@ -67,7 +67,7 @@ register_flow(
 register_flow(
     "briefing",
     [
-        Step("officer", OPS_OFFICER, PIN, label="ops officer"),
+        Step("officer", OPS_OFFICER, PIN, label="Ops Manager"),
         Step("driver", DRIVER, SIGNATURE, label="driver"),
     ],
     model_label="briefing.Briefing",
@@ -76,14 +76,14 @@ register_flow(
     "shortage",
     [
         Step("driver", DRIVER, SIGNATURE, label="driver"),
-        Step("authorised", OPS_MANAGER, PIN, label="ops manager"),
+        Step("authorised", OPS_MANAGER, PIN, label="Ops Head"),
     ],
     model_label="shortage.Shortage",
 )
 register_flow(
     "docsreturn",
     [
-        Step("officer", OPS_OFFICER, PIN, label="ops officer"),
+        Step("officer", OPS_OFFICER, PIN, label="Ops Manager"),
     ],
     model_label="docsreturn.DocsReturn",
 )

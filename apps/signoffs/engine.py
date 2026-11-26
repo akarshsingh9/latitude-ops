@@ -2,8 +2,10 @@ import json
 
 from django.apps import apps
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Subquery
 
 from apps.accounts import pins, specimens
+from apps.accounts.models import Role
 
 from .fingerprint import canonical_json, fingerprint
 from .flows import FLOWS, PIN
@@ -35,6 +37,28 @@ def active_signoffs(form):
     return SignOff.objects.filter(
         form_type=form.FORM_TYPE, form_id=form.pk, form_version=form.version
     ).filter(cancellation__isnull=True)
+
+
+def _step_signoffs(model, step):
+    """Active sign-offs for `step` on the current version of the outer query's form."""
+    return SignOff.objects.filter(
+        form_type=model.FORM_TYPE,
+        form_id=OuterRef("pk"),
+        form_version=OuterRef("version"),
+        step=step,
+        cancellation__isnull=True,
+    )
+
+
+def step_signed(model, step):
+    """Exists() for filtering a queryset of `model` on "this step has signed the current version".
+    Lets queues be filtered in SQL instead of calling next_step() on every row."""
+    return Exists(_step_signoffs(model, step))
+
+
+def step_signed_at(model, step):
+    """Subquery(): server time of that sign-off, or NULL. For annotating and ordering queues."""
+    return Subquery(_step_signoffs(model, step).values("server_time")[:1])
 
 
 def next_step(form):
@@ -140,7 +164,7 @@ def _check_pin_signer(step, user, pin):
     if user is None or pin is None:
         raise SignOffRefused("Choose who is signing and enter the PIN.")
     if user.role != step.role:
-        raise SignOffRefused(f"Only an {step.role.replace('_', ' ')} can sign as {step.display}.")
+        raise SignOffRefused(f"Only the {Role(step.role).label} can sign as {step.display}.")
     if not user.signature_specimen:
         raise SignOffRefused("No signature on file. Ask the admin to record one.")
     result = pins.verify_pin(user, pin)

@@ -71,7 +71,7 @@ class Trip(models.Model):
         return {
             self.Stage.BRIEFING: "Finish briefing",
             self.Stage.PETTY_CASH: "Petty cash",
-            self.Stage.APPROVAL: "Waiting for manager",
+            self.Stage.APPROVAL: "Waiting for Ops Head",
             self.Stage.PAY_OUT: "Pay out",
             self.Stage.ON_TRIP: "On the road",
             self.Stage.CLOSED: "Closed",

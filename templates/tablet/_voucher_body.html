@@ -156,7 +156,7 @@
           <button class="btn h-14 flex-1 bg-blue-800 text-lg {% if blocked %}opacity-40{% endif %}" {% if blocked %}disabled{% endif %}
                   hx-get="{% url 'signoff-modal' 'pettycash' voucher.pk 'prepared' %}" hx-target="#modal">Sign as preparer (PIN)</button>
         {% elif next_step.name == "approved" %}
-          <span class="btn h-14 flex-1 bg-slate-300 text-lg text-slate-600" aria-disabled="true">Waiting for the ops manager</span>
+          <span class="btn h-14 flex-1 bg-slate-300 text-lg text-slate-600" aria-disabled="true">Waiting for the Ops Head</span>
         {% elif next_step %}
           <a href="{% url 'pay-out' trip.pk %}" class="btn h-14 flex-1 bg-blue-800 text-lg">Pay out</a>
         {% else %}

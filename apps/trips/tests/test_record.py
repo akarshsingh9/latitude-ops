@@ -5,6 +5,7 @@ import pytest
 from apps.docsreturn.models import DocsReturn
 from apps.pettycash.models import Voucher
 from apps.shortage.models import Shortage
+from apps.signoffs import engine
 from apps.trips import record
 
 pytestmark = pytest.mark.django_db
@@ -49,15 +50,14 @@ def test_paid_trip_has_signed_briefing_and_voucher(paid_trip):
     assert not forms["shortage"]["signed"] and not forms["documents-returned"]["signed"]
 
 
-def test_upheld_dispute_counts_as_signed(paid_trip, manager):
+def test_authorised_shortage_counts_as_signed(paid_trip, manager, png):
     trip = paid_trip("F26795")
     shortage = Shortage.start(trip)
     shortage.loaded_l, shortage.offloaded_l, shortage.fuel_rate = 38669, 38484, Decimal("33.27")
     shortage.save()
-    shortage.dispute("Disagree")
+    engine.sign(shortage, "driver", signature_png=png)
     assert not record.is_fully_signed(shortage)
-    shortage.resolve(manager, "upheld", "", "1234")
-    shortage.refresh_from_db()
+    engine.sign(shortage, "authorised", signer_user=manager, pin="1234")
     assert record.is_fully_signed(shortage)
 
 

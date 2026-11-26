@@ -40,12 +40,26 @@ urlpatterns = [
     path("settings/lists/<slug:slug>/", settings.catalog_list, name="catalog_list"),
     path("settings/lists/<slug:slug>/add/", settings.catalog_edit, name="catalog_add"),
     path("settings/lists/<slug:slug>/<int:pk>/", settings.catalog_edit, name="catalog_edit"),
+    path(
+        "settings/lists/<slug:slug>/<int:pk>/delete/",
+        settings.catalog_delete,
+        name="catalog_delete",
+    ),
     path("settings/routes/", settings.routes, name="routes"),
+    path("settings/routes/<int:pk>/delete/", settings.route_delete, name="route_delete"),
     path("settings/routes/new/", settings.route_new, name="route_new"),
     path("settings/routes/<int:pk>/", settings.routes, name="route"),
     path("settings/trip-types/", settings.trip_types, name="trip_types"),
     path("settings/trip-types/new/", settings.trip_type_edit, name="trip_type_add"),
     path("settings/trip-types/<int:pk>/", settings.trip_type_edit, name="trip_type_edit"),
+    path(
+        "settings/trip-types/<int:pk>/delete/", settings.trip_type_delete, name="trip_type_delete"
+    ),
+    path(
+        "settings/briefing-documents/<int:pk>/delete/",
+        settings.briefing_document_delete,
+        name="briefing_document_delete",
+    ),
     path("settings/loss-allowance/", settings.loss_allowance, name="loss_allowance"),
     path("settings/briefing-documents/", settings.briefing_documents, name="briefing_documents"),
     path("settings/to-confirm/", settings.to_confirm, name="to_confirm"),

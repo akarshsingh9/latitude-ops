@@ -162,7 +162,7 @@ class Voucher(SignableForm):
             if not self.trip.briefing.is_signed:
                 return "Sign the briefing first."
             if self.unapproved_expired():
-                return "An expired document needs the ops manager's override first."
+                return "An expired document needs the Ops Head's override first."
             if not any(line.included for line in self.lines.all()):
                 return "Tick at least one line."
             problem = self.payout_problem()
@@ -174,7 +174,7 @@ class Voucher(SignableForm):
         return ""
 
     def unapproved_expired(self):
-        """Expired briefing documents the ops manager hasn't approved an override for (SPEC 5)."""
+        """Expired briefing documents the Ops Head hasn't approved an override for (SPEC 5)."""
         return self.trip.briefing.unapproved_expired()
 
     def signature_signer_name(self, step_name):
@@ -210,16 +210,26 @@ class Voucher(SignableForm):
         self._refresh_trip_stage()
 
     @classmethod
-    def awaiting_approval(cls):
-        """Vouchers the ops manager has to approve, oldest first."""
-        from apps.signoffs.models import SignOff
+    def _awaiting_approval(cls):
+        """Prepared and not yet approved, on the current version: next_step() == "approved",
+        worked out in SQL so the cost doesn't grow with the number of old vouchers."""
+        return cls.objects.filter(
+            engine.step_signed(cls, "prepared"), ~engine.step_signed(cls, "approved")
+        )
 
-        ids = SignOff.objects.filter(
-            form_type=cls.FORM_TYPE, step="prepared", cancellation__isnull=True
-        ).values("form_id")
-        vouchers = cls.objects.filter(pk__in=ids).select_related("trip__truck", "trip__driver")
-        waiting = [v for v in vouchers if (s := engine.next_step(v)) and s.name == "approved"]
-        return sorted(waiting, key=lambda v: v.prepared_at())
+    @classmethod
+    def awaiting_approval(cls):
+        """Vouchers the Ops Head has to approve, oldest first."""
+        return list(
+            cls._awaiting_approval()
+            .select_related("trip__truck", "trip__driver")
+            .annotate(prepared_time=engine.step_signed_at(cls, "prepared"))
+            .order_by("prepared_time", "pk")
+        )
+
+    @classmethod
+    def awaiting_approval_count(cls):
+        return cls._awaiting_approval().count()
 
     def prepared_signoff(self):
         return engine.active_signoffs(self).filter(step="prepared").first()

@@ -33,11 +33,11 @@ Run `/clear` between unrelated tasks so old context doesn't pile up.
 ## Stage 4 — Petty cash, approvals, pay out (weeks 4–5)
 > Build petty cash (section 6) with route cost lines, rate × quantity lines and the payout breakdown;
 > the dashboard Approvals tab with badge (section 7) working at phone width; the pay-out screen with
-> signature_pad and the ops officer's PIN. Tests for acceptance tests 1, 2, 3 and 6 first.
+> signature_pad and the Ops Manager's PIN. Tests for acceptance tests 1, 2, 3 and 6 first.
 
 ## Stage 5 — Return forms and close (week 6)
-> Build Declaration of shortage (9) with the pre-written declaration and dispute flow (the debrief, 8, was dropped), and
-> Documents returned (10) as one flat paper-sheet tick list (nothing mandatory, no waiver, officer PIN only). Tests for acceptance tests 4, 5 and 9.
+> Build Declaration of shortage (9) with the pre-written declaration (the debrief, 8, and the dispute flow were dropped), and
+> Documents returned (10) as one flat paper-sheet tick list (nothing mandatory, no waiver, Ops Manager PIN only). Tests for acceptance tests 4 and 9.
 
 ## Stage 6 — Records and output (week 7)
 > Build the trip record page with the sign-off log (no fingerprint column), WeasyPrint PDFs per signed

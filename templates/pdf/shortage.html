@@ -17,10 +17,5 @@
   <tr><td>Fuel rate per litre</td><td class="right">ZMW {{ form.fuel_rate|money }}</td></tr>
   <tr><td><b>Deduction</b></td><td class="right"><b>ZMW {{ form.deduction|money }}</b></td></tr>
 </table>
-{% if form.disputed %}
-<div class="box"><b>Driver disputed.</b> {{ form.dispute_reason }}<br>
-  Decision: <b>{{ form.resolution|capfirst }}</b>{% if form.resolution_note %} — {{ form.resolution_note }}{% endif %}</div>
-{% else %}
 <div class="box">{{ form.declaration_text }}</div>
-{% endif %}
 {% endblock %}

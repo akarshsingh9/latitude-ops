@@ -62,7 +62,7 @@ def test_preparer_cannot_approve_on_the_dashboard(client, prepared, officer):  #
 def test_only_the_manager_sees_the_buttons(client, prepared, dashboard_user):
     client.force_login(dashboard_user)
     page = client.get(reverse("dashboard:voucher", args=[prepared.pk])).content.decode()
-    assert "Only the ops manager" in page and 'name="pin"' not in page
+    assert "Only the Ops Head" in page and 'name="pin"' not in page
 
 
 def test_send_back_needs_a_reason_and_returns_it_to_the_officer(manager_client, prepared):
